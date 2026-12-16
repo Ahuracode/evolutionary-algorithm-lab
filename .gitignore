@@ -1,3 +1,9 @@
 node_modules/
 dist/
 *.tgz
+data/
+backups/
+.env
+*.db
+*.db-wal
+*.db-shm

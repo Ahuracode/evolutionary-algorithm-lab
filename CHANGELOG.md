@@ -1,5 +1,14 @@
 # Changelog
 
+## v6.0.0 — EvoOpt commercial platform
+- Real auth (scrypt, sessions/JWT, CSRF), orgs/tenants, server-side roles,
+  hashed API keys, persisted audit log
+- SQLite DB + migrations, Postgres schema, backup/restore scripts
+- Billing plans Free/Pro/Team, quotas/metering, Stripe Checkout/webhooks
+- Landing/pricing/onboarding FA/EN, admin panel, demo seed
+- Docker/compose, health/readiness, structured logs, security headers
+- Legal (terms/privacy/SLA), sales one-pager, pitch outline, FAQ, deploy guides
+
 ## v5.0.0 — Company platform
 - REST API (7 tools, OpenAPI 3.1, API-key auth, rate limit, audit) + Node server
 - Management dashboard with saved scenarios and monthly saving projection

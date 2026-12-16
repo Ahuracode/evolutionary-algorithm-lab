@@ -14,6 +14,26 @@ solve eight different problems in real time — then use the **business
 optimisation suite** and **company platform** on real company problems
 with your own CSV / Excel / Google Sheets data — or call the REST API.
 
+## 🏢 EvoOpt commercial platform (v6) — sellable product layer
+
+The lab is now also **EvoOpt**, a commercial SaaS-ready platform:
+real email/password auth (scrypt, sessions + JWT, CSRF), organisations/
+tenants with server-enforced admin/manager/viewer roles, hashed API keys,
+usage metering with Free/Pro/Team quotas, Stripe Checkout + verified
+webhooks (env-configured, honest 501 until keys are set), email
+verification/password reset (SMTP env), SQLite database with backup/
+restore + Postgres schema, landing/pricing/onboarding FA/EN, platform
+admin panel, Docker + compose deployment, legal/sales templates.
+Guide: [docs/COMMERCIAL.md](docs/COMMERCIAL.md) ·
+Owner steps before charging: [docs/OWNER-CHECKLIST.md](docs/OWNER-CHECKLIST.md)
+
+```bash
+npm ci && npm run build
+JWT_SECRET=$(openssl rand -hex 32) npm run seed  # demo org, change password
+JWT_SECRET=... node server.mjs                   # landing / · lab /app · admin /admin
+# or: JWT_SECRET=... docker compose up --build
+```
+
 ## ✨ Eight evolving worlds + race + Pareto (v3)
 
 | World | Genome | Fitness | Operators |

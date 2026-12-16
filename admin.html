@@ -1,0 +1,39 @@
+<!doctype html><html lang="fa" dir="rtl"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1"><title>EvoOpt Admin</title>
+<style>body{font-family:system-ui,Tahoma,sans-serif;background:#0f172a;color:#e2e8f0;margin:0}
+main{max-width:1080px;margin:auto;padding:24px}table{width:100%;border-collapse:collapse;margin:14px 0}
+td,th{border:1px solid #334155;padding:8px;text-align:start}input,button,select{padding:9px;border-radius:9px;
+border:1px solid #475569;background:#1e293b;color:#e2e8f0}button{cursor:pointer;background:#0284c7;color:#fff;border:0}
+.card{background:#1e293b;border-radius:14px;padding:16px;margin:14px 0}</style></head><body><main>
+<h1>🛠️ پنل ادمین EvoOpt</h1>
+<div class="card"><label>Email <input id="email" type="email"></label>
+<label>Password <input id="password" type="password"></label>
+<button id="login">ورود</button> <button id="load">بارگذاری</button> <span id="msg"></span></div>
+<div class="card"><h2>آمار</h2><p id="totals">—</p></div>
+<div class="card"><h2>سازمان‌ها</h2><table id="orgs"><thead><tr><th>#</th><th>نام</th><th>پلن</th>
+<th>کاربر</th><th>اجرای این ماه</th><th>تغییر پلن</th></tr></thead><tbody></tbody></table></div>
+<div class="card"><h2>کاربران</h2><table id="users"><thead><tr><th>#</th><th>ایمیل</th><th>سازمان</th>
+<th>نقش</th><th>تأیید ایمیل</th><th>ادمین پلتفرم</th></tr></thead><tbody></tbody></table></div>
+<script>
+let csrf=localStorage.getItem("csrf")||"";const $=id=>document.getElementById(id);
+async function api(path,body){const r=await fetch(path,{method:body?"POST":"GET",
+headers:{"content-type":"application/json","x-csrf-token":csrf},
+body:body?JSON.stringify(body):undefined});return{status:r.status,json:await r.json().catch(()=>({}))};}
+$("login").onclick=async()=>{const r=await api("/api/v1/auth/login",
+{email:$("email").value,password:$("password").value});
+if(r.status===200){csrf=r.json.csrf;localStorage.setItem("csrf",csrf);$("msg").textContent="✓ "+r.json.user.email;load();}
+else $("msg").textContent=r.json.error||r.status;};
+async function load(){const r=await api("/api/v1/admin/overview");
+if(r.status!==200){$("msg").textContent=r.json.error||r.status;return;}
+$("totals").textContent=`سازمان: ${r.json.totals.orgs} · کاربر: ${r.json.totals.users} · کل اجراها: ${r.json.totals.runs}`;
+$("orgs").querySelector("tbody").innerHTML=r.json.orgs.map(o=>`<tr><td>${o.id}</td><td>${o.name}</td>
+<td>${o.plan}</td><td>${o.seats}</td><td>${o.runs_this_month}</td>
+<td><select id="plan-${o.id}">${["free","pro","team"].map(p=>`<option ${p===o.plan?"selected":""}>${p}</option>`).join("")}</select>
+<button onclick="setPlan(${o.id})">اعمال</button></td></tr>`).join("");
+$("users").querySelector("tbody").innerHTML=r.json.users.map(u=>`<tr><td>${u.id}</td><td>${u.email}</td>
+<td>${u.org_id}</td><td>${u.role}</td><td>${u.email_verified?"✓":"—"}</td>
+<td>${u.is_platform_admin?"✓":"—"}</td></tr>`).join("");}
+window.setPlan=async id=>{const r=await api(`/api/v1/admin/orgs/${id}/plan`,
+{plan:document.getElementById("plan-"+id).value});$("msg").textContent=r.status===200?"✓ پلن عوض شد":(r.json.error||r.status);load();};
+$("load").onclick=load;load();
+</script></main></body></html>

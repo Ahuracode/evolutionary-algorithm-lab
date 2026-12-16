@@ -1,18 +1,22 @@
 {
   "name": "evolutionary-algorithm-lab",
-  "version": "5.0.0",
-  "description": "Generic seeded genetic-algorithm engine (TypeScript) + NSGA-II, algorithm race, 8 problem worlds, company business-optimisation suite and company platform (dashboard, pricing, warehouse, job scheduling, Excel/Sheets, roles/audit, REST API); bilingual interactive lab.",
+  "version": "6.0.0",
+  "description": "EvoOpt — commercial business-optimisation platform: seeded GA engine, 7 company tools, auth/tenants/roles, Stripe billing, admin panel, Docker deploy; bilingual FA/EN.",
   "type": "module",
   "scripts": {
     "build": "tsc -p tsconfig.json",
-    "test": "npm run build && node --test tests/ga.test.mjs tests/business.test.mjs tests/company.test.mjs",
+    "test": "npm run build && node --test tests/ga.test.mjs tests/business.test.mjs tests/company.test.mjs tests/commercial.test.mjs",
     "start": "npm run build && npx --yes serve . -l 4173",
     "benchmark": "npm run build && node scripts/benchmark.mjs",
     "benchmark:write": "npm run build && node scripts/benchmark.mjs --write",
     "prepack": "npm run build",
     "pack:check": "npm pack --dry-run",
     "api": "npm run build && node server.mjs",
-    "coverage": "npm run build && node --experimental-test-coverage --test tests/ga.test.mjs tests/business.test.mjs tests/company.test.mjs"
+    "coverage": "npm run build && node --experimental-test-coverage --test tests/ga.test.mjs tests/business.test.mjs tests/company.test.mjs tests/commercial.test.mjs",
+    "serve": "npm run build && node server.mjs",
+    "seed": "node scripts/seed-demo.mjs",
+    "backup": "node scripts/backup.mjs",
+    "restore": "node scripts/restore.mjs"
   },
   "devDependencies": {
     "typescript": "^5.7.0"
@@ -62,7 +66,13 @@
     "docs/BENCHMARKS.md",
     "docs/BUSINESS.md",
     "docs/COMPANY.md",
-    "server.mjs"
+    "server.mjs",
+    "server",
+    "landing.html",
+    "admin.html",
+    "Dockerfile",
+    "docker-compose.yml",
+    "docs/COMMERCIAL.md"
   ],
   "keywords": [
     "genetic-algorithm",
@@ -90,7 +100,7 @@
   "homepage": "https://ahuracode.github.io/evolutionary-algorithm-lab/",
   "bugs": "https://github.com/Ahuracode/evolutionary-algorithm-lab/issues",
   "engines": {
-    "node": ">=18"
+    "node": ">=22.5"
   },
   "sideEffects": false
 }

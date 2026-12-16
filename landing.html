@@ -1,0 +1,94 @@
+<!doctype html><html lang="fa" dir="rtl"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>EvoOpt — بهینه‌سازی کسب‌وکار با الگوریتم تکاملی</title>
+<meta name="description" content="EvoOpt: shift scheduling, delivery routing, marketing budget, pricing and warehouse optimisation powered by a seeded genetic algorithm.">
+<style>
+body{font-family:system-ui,Tahoma,sans-serif;margin:0;background:#0f172a;color:#e2e8f0}
+header,section,footer{max-width:1080px;margin:auto;padding:28px 20px}
+nav{display:flex;justify-content:space-between;align-items:center}
+.logo{font-size:28px;font-weight:800}.logo span{color:#38bdf8}
+h1{font-size:42px;line-height:1.25}.sub{font-size:19px;color:#94a3b8}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:16px}
+.card{background:#1e293b;border:1px solid #334155;border-radius:16px;padding:20px}
+.price{font-size:36px;font-weight:800}.btn{display:inline-block;background:#0284c7;color:#fff;
+padding:12px 22px;border-radius:12px;text-decoration:none;border:0;cursor:pointer;font-size:16px}
+.btn.ghost{background:transparent;border:1px solid #475569;color:#e2e8f0}
+input,select{width:100%;padding:11px;margin:6px 0 14px;border-radius:10px;border:1px solid #475569;
+background:#0f172a;color:#e2e8f0;box-sizing:border-box}
+label{font-size:14px;color:#94a3b8}.ok{color:#4ade80}.bad{color:#f87171}
+[dir=ltr] .fa{display:none}[dir=rtl] .en{display:none}
+</style></head><body>
+<header><nav><div class="logo">🧬 Evo<span>Opt</span></div>
+<div><button class="btn ghost" id="lang">EN / فارسی</button>
+<a class="btn ghost" href="index.html"><span class="fa">دموی آزمایشگاه</span><span class="en">Live lab demo</span></a>
+<a class="btn" href="#onboard"><span class="fa">شروع رایگان</span><span class="en">Start free</span></a></div></nav>
+<h1><span class="fa">هزینه‌های شرکتت را با تکامل کم کن</span><span class="en">Cut company costs with evolution</span></h1>
+<p class="sub"><span class="fa">شیفت‌بندی، مسیر تحویل، بودجهٔ بازاریابی، قیمت‌گذاری، انبار و تولید — با موتور الگوریتم ژنتیک بذردار و قابل بازتولید، دادهٔ خودت، صرفه‌جویی اندازه‌گیری‌شده نسبت به روش فعلی‌ات.</span>
+<span class="en">Shift scheduling, delivery routing, marketing budget, pricing, warehouse and production — a seeded, reproducible genetic-algorithm engine on your own data, with savings measured against your current method.</span></p>
+<p><a class="btn" href="#onboard"><span class="fa">ساخت حساب رایگان</span><span class="en">Create free account</span></a>
+<a class="btn ghost" href="#pricing"><span class="fa">قیمت‌ها</span><span class="en">Pricing</span></a></p></header>
+
+<section><h2><span class="fa">ابزارها</span><span class="en">Tools</span></h2><div class="grid" id="tools"></div></section>
+
+<section id="pricing"><h2><span class="fa">قیمت‌گذاری</span><span class="en">Pricing</span></h2>
+<div class="grid">
+<div class="card"><h3>Free</h3><div class="price">$0</div><p class="fa">۵۰ اجرا در ماه · ۲ کاربر · ۱ کلید API</p><p class="en">50 runs/mo · 2 seats · 1 API key</p><a class="btn ghost" href="#onboard">Start</a></div>
+<div class="card"><h3>Pro</h3><div class="price">$29<span style="font-size:15px">/mo</span></div><p class="fa">۲۰۰۰ اجرا · ۱۰ کاربر · ۵ کلید API · گزارش و خروجی</p><p class="en">2,000 runs · 10 seats · 5 API keys · reports &amp; export</p><button class="btn" data-plan="pro">Upgrade</button></div>
+<div class="card"><h3>Team</h3><div class="price">$99<span style="font-size:15px">/mo</span></div><p class="fa">۲۰۰۰۰ اجرا · ۱۰۰ کاربر · ۲۵ کلید API · ممیزی کامل</p><p class="en">20,000 runs · 100 seats · 25 API keys · full audit</p><button class="btn" data-plan="team">Upgrade</button></div>
+</div><p id="billmsg"></p></section>
+
+<section id="onboard"><h2><span class="fa">شروع در سه قدم</span><span class="en">Onboarding — 3 steps</span></h2>
+<div class="grid">
+<div class="card"><h3>1 · <span class="fa">حساب و شرکت</span><span class="en">Account &amp; company</span></h3>
+<label>Email</label><input id="email" type="email" autocomplete="email">
+<label><span class="fa">رمز (حداقل ۸)</span><span class="en">Password (min 8)</span></label><input id="password" type="password" autocomplete="new-password">
+<label><span class="fa">نام شرکت</span><span class="en">Company name</span></label><input id="org">
+<button class="btn" id="register"><span class="fa">ثبت‌نام</span><span class="en">Register</span></button><p id="regmsg"></p></div>
+<div class="card"><h3>2 · <span class="fa">ورود</span><span class="en">Log in</span></h3>
+<label>Email</label><input id="lemail" type="email"><label>Password</label><input id="lpassword" type="password">
+<button class="btn" id="login"><span class="fa">ورود</span><span class="en">Log in</span></button><p id="loginmsg"></p></div>
+<div class="card"><h3>3 · <span class="fa">اولین بهینه‌سازی</span><span class="en">First optimisation</span></h3>
+<p class="fa">بعد از ورود، آزمایشگاه را باز کن، دادهٔ نمونه یا CSV خودت را بده و صرفه‌جویی را ببین. برای اتصال سیستمی کلید API بساز.</p>
+<p class="en">After login, open the lab, use sample data or your CSV, and see the saving. Create an API key to integrate.</p>
+<a class="btn" href="index.html"><span class="fa">باز کردن آزمایشگاه</span><span class="en">Open the lab</span></a>
+<button class="btn ghost" id="apikey">API key</button><p id="keymsg" style="word-break:break-all"></p></div>
+</div></section>
+
+<footer><p>EvoOpt · <a href="docs/legal/TERMS.md" style="color:#38bdf8">Terms</a> ·
+<a href="docs/legal/PRIVACY.md" style="color:#38bdf8">Privacy</a> ·
+<a href="docs/FAQ.md" style="color:#38bdf8">FAQ</a> ·
+<a href="admin.html" style="color:#38bdf8">Admin</a></p>
+<p class="fa">عددهای صرفه‌جویی روی دادهٔ نمونه اندازه‌گیری شده‌اند؛ نتیجهٔ شرکت تو با دادهٔ خودت سنجیده می‌شود.</p>
+<p class="en">Savings figures are measured on sample data; your result is measured on your own data.</p></footer>
+<script>
+const TOOLS=[["🗓️","شیفت‌بندی نیروها","Shift scheduling"],["🚚","مسیر تحویل","Delivery routing"],
+["📣","بودجهٔ بازاریابی","Marketing budget"],["🏭","برنامه‌ریزی تولید","Production planning"],
+["💲","قیمت‌گذاری پویا","Dynamic pricing"],["📦","چیدمان انبار","Warehouse slotting"],
+["⏱️","زمان‌بندی سفارش‌ها","Job scheduling"]];
+document.getElementById("tools").innerHTML=TOOLS.map(t=>
+`<div class="card"><h3>${t[0]} <span class="fa">${t[1]}</span><span class="en">${t[2]}</span></h3></div>`).join("");
+let csrf=localStorage.getItem("csrf")||"";
+const $=id=>document.getElementById(id);
+$("lang").onclick=()=>{const h=document.documentElement;
+  const fa=h.dir==="rtl";h.dir=fa?"ltr":"rtl";h.lang=fa?"en":"fa";};
+async function api(path,body,method="POST"){
+  const r=await fetch(path,{method,headers:{"content-type":"application/json","x-csrf-token":csrf},
+    body:body?JSON.stringify(body):undefined});
+  return {status:r.status,json:await r.json().catch(()=>({}))};}
+$("register").onclick=async()=>{const r=await api("/api/v1/auth/register",
+  {email:$("email").value,password:$("password").value,orgName:$("org").value});
+  $("regmsg").className=r.status<300?"ok":"bad";
+  $("regmsg").textContent=r.status<300?"✓ حساب ساخته شد؛ حالا وارد شو. / Account created — now log in."
+    :(r.json.error||r.status); if(r.status<300)$("lemail").value=$("email").value;};
+$("login").onclick=async()=>{const r=await api("/api/v1/auth/login",
+  {email:$("lemail").value,password:$("lpassword").value});
+  if(r.status===200){csrf=r.json.csrf;localStorage.setItem("csrf",csrf);}
+  $("loginmsg").className=r.status===200?"ok":"bad";
+  $("loginmsg").textContent=r.status===200?`✓ ${r.json.user.email} · ${r.json.user.plan}`:(r.json.error||r.status);};
+$("apikey").onclick=async()=>{const r=await api("/api/v1/org/api-keys",{name:"landing"});
+  $("keymsg").textContent=r.json.key?("x-api-key: "+r.json.key):(r.json.error||r.status);};
+document.querySelectorAll("[data-plan]").forEach(b=>b.onclick=async()=>{
+  const r=await api("/api/v1/billing/checkout",{plan:b.dataset.plan});
+  if(r.json.url)location.href=r.json.url;
+  else $("billmsg").textContent=r.json.error||("HTTP "+r.status);});
+</script></body></html>
