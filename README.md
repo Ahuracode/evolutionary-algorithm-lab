@@ -50,17 +50,25 @@ JWT_SECRET=... node server.mjs                   # landing / · lab /app · admi
 | 🎯 **Pareto multi-objective** | knapsack bitmask, 3 objectives | maximise value, minimise weight + volume (NSGA-II) | nondominated sorting + crowding |
 
 
-## 🎓 Logo Evolution (v6.2) — a logo designed by evolution, patterned on a reference collection
+## 🎓 Logo Evolution (v7) — quality-diversity logo design
 
 ![Evolved logo candidates](docs/logo.png)
 
-A parametric brand-mark genome — wide open-book base + centred emblem +
-compass star/dotted arc + ascending path/rising arrow + graduation cap +
-stethoscope, navy/gold dominant, no text, shield or heartbeat — evolved
-by the seeded GA. Style priors and an 18% pattern-fitness term are
-distilled from a 13-logo reference collection (features only, no copy).
-Seed 42, population 140, 160 generations: **0.709 → 0.947**, six distinct
-candidates in [docs/logo-candidates/](docs/logo-candidates/).
+v6 converged to near-clones (perceptual aHash distance 1.53/64), so v7
+rebuilds the search: a 35-gene genome, **five layout islands** (central
+emblem, diagonal journey, circular badge, minimal line, flat geometric)
+with speciation, **Pareto selection** over simplicity / reference-pattern
+match / novelty / readability, **fitness sharing**, and a **novelty
+archive seeded with the v6 shortlist** so similarity to last time is
+penalised. Reference style is an 18-d feature vector measured/encoded
+from 13 supplied logos (features only, no copy). The demo adds
+human-in-the-loop breeding: click favourites, breed them.
+
+Final run (seeds 42/7/2026, pop 180 each, 180 generations): best quality
+**0.837**, 12 candidates with mean pairwise distance **0.430**, layout
+entropy **0.987**, top-six perceptual distance **aHash 10.47/64,
+dHash 17.47/64** (v6: 1.53 / 1.80). Candidates in
+[docs/logo-candidates/](docs/logo-candidates/).
 Live: `?mode=logo` · Guide: [docs/LOGO.md](docs/LOGO.md) ·
 Reproduce: `npm run logo`
 

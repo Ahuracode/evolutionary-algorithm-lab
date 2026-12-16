@@ -1,95 +1,84 @@
-# 🎓 Logo Evolution — تکامل لوگو
+# 🎓 Logo Evolution v7 — تکامل لوگو با کیفیت ـ تنوع
 
-Can a logo be designed with an evolutionary algorithm? Yes — this world
-does it live: **https://ahuracode.github.io/evolutionary-algorithm-lab/?mode=logo**
+Live: **https://ahuracode.github.io/evolutionary-algorithm-lab/?mode=logo**
 
-## The brand brief (Erfan Hashmpur)
+## چرا نسخهٔ قبلی شبیه هم بود؟ / Why v6 converged
 
-From the public channel analysis: a personal, friendly Konkur (Iranian
-university-entrance) mentor brand for experimental-science students aiming
-at medicine. Constraints honoured by construction:
+در v6 همهٔ افراد با یک چیدمان مرکزی رندر می‌شدند و یک تابع برازندگی
+تک‌هدفه داشتند؛ پس انتخاب طبیعی به یک نقطهٔ بهینه می‌رسید و شش نامزد
+نهایی عملاً نسخه‌های نزدیک همان لوگو بودند. اندازه‌گیری ادراکی شیت قبلی:
+میانگین فاصلهٔ aHash فقط **1.53/64** و dHash فقط **1.80/64**.
 
-- **No text** under the mark, **no shield**, **no heartbeat/ECG line**
-- **Graduation cap** = university / medicine goal
-- **Open book** = study / Konkur, **ascending stepped path** = the personal journey
-- **Stethoscope** = medicine
-- Colours only from the navy family: **navy + teal + sky + a gold accent**
+v6 used one centred renderer and one scalar optimum, so selection
+converged to near-clones (mean aHash distance 1.53/64, dHash 1.80/64).
 
-## Genome (25 genes, each in [0, 1])
+## الگوریتم v7 / The v7 algorithm
 
-`bookWidth, bookCurve, bookLayers, pathSteps, pathCurve, pathWidth,
-capSize, capAngle, capLift, tassel, stethoSpread, stethoDrop, chestpiece,
-crossSize, symmetry, spacing, stroke, goldShare, tealShare, navyDepth,
-compassSize, arcLaurel, centerStack, arrowRise, lineStyle`
+- **ژنوم ۳۵ژنی**: ژن‌های قبلی کتاب، مسیر، کلاه، گوشی و رنگ، به‌علاوهٔ
+  `layout`، گونهٔ قطب‌نما، فضای منفی، سبک حلقه، تراکم لورل، غلبهٔ
+  موتیف، سبک مسیر، سبک گوشی، حالت رنگ و مقیاس ترکیب‌بندی.
+- **پنج جزیره و گونه‌زایی**: نشان مرکزی، مسیر قطری، نشان دایره‌ای،
+  خط مینیمال و هندسی تخت جدا تکامل پیدا می‌کنند؛ جفت‌گیری داخل گونه
+  است و مهاجرت نادر، مهاجر را با چیدمان جزیرهٔ میزبان سازگار می‌کند.
+- **انتخاب پارتو** میان چهار هدف: سادگی، تطابق با الگوی مرجع، تازگی و
+  خوانایی/برند؛ با مرتب‌سازی نامغلوب و فاصلهٔ ازدحام.
+- **اشتراک برازندگی (fitness sharing)**: افراد شبیه به هم پاداش را
+  تقسیم می‌کنند، پس یک نیچ شلوغ نمی‌تواند همهٔ جمعیت را بگیرد.
+- **آرشیو تازگی**: بردار ویژگی ۱۸بعدی هر لوگو با جمعیت، آرشیو و شش
+  نامزد v6 مقایسه می‌شود؛ شباهت به شیت قبلی جریمهٔ صریح دارد.
+- **یادگیری الگو**: ویژگی‌های ۱۳ تصویر مرجع (رنگ و تقارن و شعاعی‌بودن
+  اندازه‌گیری‌شده از برش لوگوها؛ میانگین سرمه‌ای ۰٫۴۳۹، طلایی ۰٫۰۷۴،
+  فیروزه‌ای ۰٫۲۱۷، تقارن ۰٫۹۲۵) با حضور عناصر و ترکیب‌بندی کدگذاری
+  دستی ترکیب شده‌اند. فقط سبک یاد گرفته می‌شود، هیچ نشان مرجعی کپی نمی‌شود.
+- **انتخاب انسانی**: در دمو روی نامزدهای دلخواه کلیک کنید و
+  «زادگیری از انتخاب‌های من» را بزنید؛ پیش‌تنظیم خانوادهٔ الگو هم هست.
 
-Every individual renders as a complete standalone SVG logo
-(`logoSvg(genome)` in `src/logo.ts`). Crossover blends/uniformly mixes
-genes; mutation is Gaussian jitter; selection is the lab's seeded GA
-engine with islands, adaptive mutation, elitism and a hall of fame.
+The same mechanisms in English: 35-gene genome, five layout islands with
+speciation, Pareto selection (simplicity / pattern match / novelty /
+readability), fitness sharing, a novelty archive seeded with the v6
+shortlist, 18-d reference style features, and human-in-the-loop breeding.
 
-## Fitness (0–1)
+Brand constraints stay structural: graduation cap + open book + rising
+path + stethoscope, navy family colours, and no gene for text, a shield
+or a heartbeat line.
 
-| Component | Weight | What it rewards |
-|---|---|---|
-| Simplicity | 18% | 3–5 steps, few page layers, moderate stroke, restrained gold |
-| Small-size readability | 22% | bold cap/book, clear spacing, visible chestpiece + cross |
-| Balance | 15% | symmetry pull, cap lift vs book mass, path bend |
-| Brand | 15% | cap angle, stethoscope spread/drop, tassel proportion |
-| Colour harmony | 8% | navy depth, teal/sky balance, book curve |
-| Reference pattern | 18% | compass star, centred stack, symmetry, arc/laurel, rising arrow, navy+gold dominance |
-| Design prior | 4% | closeness to pattern target values for all 25 genes |
+## اجرای نهایی / Final seeded run
 
-Interaction penalties: cap crowding the stethoscope, path eating the book,
-and a top-heavy cap on a tiny book. The four symbols and the navy palette
-are structural — evolution tunes proportions, it cannot break the brief.
+سه بذر (42, 7, 2026)، هرکدام جمعیت ۱۸۰ و ۱۸۰ نسل، شیت‌هایشان ادغام و
+با انتخاب maximin به ۱۲ نامزد متمایز رسید:
 
-## Seeded run (seed 42, population 140, 160 generations)
+- بهترین برازندگی کیفیت: **0.837** (میانگین بهترین‌های اولیه 0.728)
+- میانگین فاصلهٔ زوجی ویژگی/ژنوم: **0.430**، کمینه: **0.265**
+- آنتروپی چیدمان: **0.987** از ۱ (۲ تا ۳ نامزد از هر پنج خانواده)
+- میانگین فاصله از نامزدهای v6: **0.372**، کمینه: **0.266**
+- فاصلهٔ ادراکی شش نامزد برتر: aHash میانگین **10.47/64** و dHash
+  میانگین **17.47/64** — در برابر 1.53 و 1.80 در نسخهٔ قبلی
 
-- Pattern-seeded initial best fitness **0.709** → evolved best **0.947**
-- Six candidates: 0.947, 0.931, 0.872, 0.870, 0.867, 0.866
-- Six distinct hall-of-fame candidates exported to
-  [`docs/logo-candidates/`](logo-candidates/) (`candidate-1.svg` …
-  `candidate-6.svg` + `report.json` with genomes and fitness parts)
+Three seeds (42, 7, 2026) × population 180 × 180 generations, merged by
+maximin selection into 12 candidates (2–3 per layout family, layout
+entropy 0.987, mean pairwise distance 0.430, min 0.265). Perceptual
+distance of the top six rose from aHash 1.53/dHash 1.80 (v6) to
+**aHash 10.47/dHash 17.47** (v7).
 
-Reproduce or explore other seeds:
+Candidates, sheet and full report:
+[`docs/logo-candidates/`](logo-candidates/) (`candidate-1..12.svg/png`,
+`candidates-sheet.svg/png`, `report.json`).
+
+Reproduce:
 
 ```bash
 npm run build
-node scripts/evolve-logo.mjs docs/logo-candidates 42 160 140
+node scripts/evolve-logo.mjs docs/logo-candidates 42 180 180
 ```
 
-In the demo you can watch generations evolve, use the history scrubber and
-hall of fame, compare two mutation configs, share a seed URL, and export
-the current best logo as **SVG** or **PNG** (1024×1024).
+## Honest limits / محدودیت صادقانه
 
-## Honest limits
+برازندگی، سادگی و خوانایی و تطابق سبکی و تازگی را می‌سنجد، نه سلیقهٔ
+انسانی. نامزد انتخابی قبل از استفادهٔ نهایی پولیش برداری، بررسی شباهت
+علامت تجاری و تست در اندازهٔ آواتار و فاوآیکون می‌خواهد. دو تصویر از
+۱۳ مرجع تکراری بودند و اسکرین‌شات‌ها متن زیر لوگو داشتند؛ خروجی طبق
+بریف بدون متن ماند.
 
-Fitness encodes design priors (simplicity/readability/balance), not human
-taste. Treat the evolved shortlist as strong starting marks: a designer
-should still do a final vector polish, check trademark similarity, and
-test the chosen mark at favicon/avatar sizes before brand rollout.
-
-## Reference-collection pattern analysis (13 logos, style only)
-
-The user supplied 13 reference logo screenshots; the algorithm learns
-recurring *style features* from them, never copies a mark:
-
-- **Open book as a wide base** in nearly every reference — the emblem
-  sits centred above it in a vertical stack.
-- **Compass / north star** is the dominant guide motif (5 of 13),
-  often inside a dotted arc or thin circle.
-- **Graduation cap** over the book (3 of 13), sometimes with laurel
-  branches framing the composition.
-- **Rising arrow / steps** as the growth motif; one medical seal pairs
-  a stethoscope/caduceus with an open book.
-- **Navy + gold** dominate; teal/sky/green are secondary accents.
-- **Symmetry, centred stacking, generous negative space**, thin-line
-  emblems or flat fills; wordmarks sit below the mark (our final mark
-  stays text-free per brief).
-
-Encoding: five new genes (`compassSize, arcLaurel, centerStack,
-arrowRise, lineStyle`), pattern-informed priors (symmetry 0.86,
-centerStack 0.84, wide book, level cap, navy/gold dominant, restrained
-teal), a tighter pattern-seeded initial population, and an 18%
-reference-pattern fitness term. Priors are exported as
-`LOGO_PATTERN_PRIORS`.
+Fitness measures simplicity, readability, style match and novelty — not
+human taste. Polish the chosen mark as vector art, check trademark
+similarity, and test at avatar/favicon sizes before rollout.

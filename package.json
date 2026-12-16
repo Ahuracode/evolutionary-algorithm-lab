@@ -1,7 +1,7 @@
 {
   "name": "evolutionary-algorithm-lab",
-  "version": "6.2.0",
-  "description": "EvoOpt \u2014 commercial business-optimisation platform + evolutionary logo generator: seeded GA engine, company tools, auth/tenants/billing, bilingual FA/EN.",
+  "version": "7.0.0",
+  "description": "EvoOpt \u2014 commercial business-optimisation platform + quality-diversity evolutionary logo generator: layout islands, novelty archive, Pareto selection, bilingual FA/EN.",
   "type": "module",
   "scripts": {
     "build": "tsc -p tsconfig.json",

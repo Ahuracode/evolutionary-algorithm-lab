@@ -1,5 +1,21 @@
 # Changelog
 
+## v7.0.0 — Quality-diversity logo evolution
+- Diagnosis: v6 used one centred renderer + one scalar optimum, so the
+  shortlist converged to near-clones (aHash 1.53/64, dHash 1.80/64)
+- 35-gene genome: layout family, compass variant, negative space, ring
+  style, laurel density, motif dominance, path/stethoscope style, colour
+  mode, composition scale; five distinct SVG layout renderers
+- Five layout islands with speciation + rare re-speciating migration,
+  Pareto selection (simplicity/pattern/novelty/readability), fitness
+  sharing, novelty archive seeded with the v6 candidates
+- Reference learning as 18-d style features from the 13 supplied logos
+  (measured colour/symmetry/radial stats + encoded element presence)
+- Human-in-the-loop demo: click favourite candidates and breed them,
+  pattern-family presets, 12-candidate grid with layout/novelty labels
+- Final multi-seed run: best 0.837, mean pairwise distance 0.430,
+  layout entropy 0.987, top-six aHash 10.47/64 and dHash 17.47/64
+
 ## v6.2.0 — Reference-pattern logo evolution
 - Analysed the user's 13-logo reference collection (style features only):
   wide open-book base, centred emblem stack, compass/north star with

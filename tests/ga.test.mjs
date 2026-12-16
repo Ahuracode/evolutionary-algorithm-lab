@@ -169,7 +169,7 @@ test("presentation mode steps are complete and bilingual", () => {
 
 import * as lib from "../dist/index.js";
 test("library entry point exports engine, race, NSGA-II and problems", () => {
-  assert.equal(lib.VERSION, "6.2.0");
+  assert.equal(lib.VERSION, "7.0.0");
   for (const name of ["GeneticAlgorithm", "defaultConfig", "Rng", "runRace", "Nsga2",
     "creatureProblem", "tspProblem", "knapsackProblem", "carProblem", "neuroProblem",
     "PRESENTATION_STEPS"]) {

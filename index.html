@@ -90,7 +90,17 @@ kbd{background:#18273a;color:#fff;border-radius:5px;padding:1px 6px;font-size:12
         <button id="logoEvolveBtn" data-i18n="logoEvolve"></button>
         <button id="logoSvgBtn" data-i18n="logoSvg"></button>
         <button id="logoPngBtn" data-i18n="logoPng"></button>
+        <button id="logoBreedBtn" data-i18n="logoBreed"></button>
+        <select id="logoPreset" aria-label="Logo pattern family">
+          <option value="" data-i18n="logoPreset"></option>
+          <option value="0">Central emblem</option>
+          <option value="1">Diagonal journey</option>
+          <option value="2">Circular badge</option>
+          <option value="3">Minimal line</option>
+          <option value="4">Flat geometric</option>
+        </select>
       </div>
+      <p id="logoFavHint" data-i18n="logoFavHint"></p>
       <div id="logoCandidates" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(110px,1fr));gap:10px;margin-top:10px"></div>
     </div>
     <label><span data-i18n="scrub"></span><span id="scrubVal">●</span></label>
