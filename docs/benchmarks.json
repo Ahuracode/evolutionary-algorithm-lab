@@ -1,0 +1,186 @@
+{
+  "generated": "2026-12-16T13:35:11.184Z",
+  "seeds": [
+    1,
+    7,
+    13,
+    42,
+    99
+  ],
+  "node": "v24.22.1",
+  "worlds": [
+    {
+      "problem": "creatures",
+      "generations": 150,
+      "population": 80,
+      "seeds": [
+        1,
+        7,
+        13,
+        42,
+        99
+      ],
+      "mean": 1.0999,
+      "sd": 0,
+      "min": 1.0998,
+      "max": 1.1,
+      "msPerRun": 12
+    },
+    {
+      "problem": "tsp-route-length",
+      "generations": 300,
+      "population": 120,
+      "seeds": [
+        1,
+        7,
+        13,
+        42,
+        99
+      ],
+      "mean": 280.0354,
+      "sd": 10.4159,
+      "min": 271.5308,
+      "max": 292.7922,
+      "msPerRun": 50
+    },
+    {
+      "problem": "text-match",
+      "generations": 300,
+      "population": 200,
+      "seeds": [
+        1,
+        7,
+        13,
+        42,
+        99
+      ],
+      "mean": 1,
+      "sd": 0,
+      "min": 1,
+      "max": 1,
+      "msPerRun": 187
+    },
+    {
+      "problem": "knapsack-value",
+      "generations": 200,
+      "population": 120,
+      "seeds": [
+        1,
+        7,
+        13,
+        42,
+        99
+      ],
+      "mean": 191.8,
+      "sd": 0.4,
+      "min": 191,
+      "max": 192,
+      "msPerRun": 44
+    },
+    {
+      "problem": "rastrigin-f",
+      "generations": 300,
+      "population": 140,
+      "seeds": [
+        1,
+        7,
+        13,
+        42,
+        99
+      ],
+      "mean": 0,
+      "sd": 0,
+      "min": 0,
+      "max": 0,
+      "msPerRun": 36
+    },
+    {
+      "problem": "image-match",
+      "generations": 120,
+      "population": 90,
+      "seeds": [
+        1,
+        7,
+        13,
+        42,
+        99
+      ],
+      "mean": 0.9098,
+      "sd": 0.0058,
+      "min": 0.8992,
+      "max": 0.9167,
+      "msPerRun": 1462
+    },
+    {
+      "problem": "neuro-fitness",
+      "generations": 160,
+      "population": 110,
+      "seeds": [
+        1,
+        7,
+        13,
+        42,
+        99
+      ],
+      "mean": 4.9096,
+      "sd": 1.6615,
+      "min": 3.5492,
+      "max": 7.8117,
+      "msPerRun": 2465
+    },
+    {
+      "problem": "car-lap-seconds",
+      "generations": 200,
+      "population": 100,
+      "seeds": [
+        1,
+        7,
+        13,
+        42,
+        99
+      ],
+      "mean": 47.9538,
+      "sd": 0,
+      "min": 47.9538,
+      "max": 47.9538,
+      "msPerRun": 17
+    }
+  ],
+  "race": [
+    {
+      "racer": "ga",
+      "mean": 191.2,
+      "sd": 0.75,
+      "min": 190,
+      "max": 192
+    },
+    {
+      "racer": "greedy",
+      "mean": 191,
+      "sd": 0,
+      "min": 191,
+      "max": 191
+    },
+    {
+      "racer": "random",
+      "mean": 179.4,
+      "sd": 3.5,
+      "min": 174,
+      "max": 185
+    },
+    {
+      "racer": "annealing",
+      "mean": 189.4,
+      "sd": 2.87,
+      "min": 185,
+      "max": 192
+    }
+  ],
+  "nsga2": {
+    "hypervolumeMean": 5712,
+    "hypervolumeSd": 15,
+    "frontSizeMean": 103.6,
+    "generations": 120,
+    "population": 120
+  }
+}

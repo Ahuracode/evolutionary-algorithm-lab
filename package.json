@@ -7,7 +7,8 @@
     "build": "tsc -p tsconfig.json",
     "test": "npm run build && node --test tests/ga.test.mjs",
     "start": "npm run build && npx --yes serve . -l 4173",
-    "benchmark": "npm run build && node scripts/benchmark.mjs"
+    "benchmark": "npm run build && node scripts/benchmark.mjs",
+    "benchmark:write": "npm run build && node scripts/benchmark.mjs --write"
   },
   "devDependencies": {
     "typescript": "^5.7.0"
