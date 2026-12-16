@@ -1,4 +1,5 @@
 import { GeneticAlgorithm, defaultConfig, type GaConfig, type RunExport } from "./ga.js";
+import { Nsga2 } from "./pareto.js";
 import { runRace, type RaceResult } from "./race.js";
 import {
   creatureProblem, tspProblem, textProblem, knapsackProblem, rastriginProblem,
@@ -8,13 +9,13 @@ import {
 } from "./problems.js";
 
 type Lang = "fa" | "en";
-type Mode = "creatures" | "tsp" | "text" | "knapsack" | "landscape" | "image" | "neuro" | "race";
-const MODES: Mode[] = ["creatures", "tsp", "text", "knapsack", "landscape", "image", "neuro", "race"];
+type Mode = "creatures" | "tsp" | "text" | "knapsack" | "landscape" | "image" | "neuro" | "race" | "pareto";
+const MODES: Mode[] = ["creatures", "tsp", "text", "knapsack", "landscape", "image", "neuro", "race", "pareto"];
 
 const T = {
   fa: { title: "آزمایشگاه الگوریتم تکاملی", sub: "نسخهٔ ۲ — هفت دنیای تکاملی، مدل جزیره‌ای و جهش تطبیقی، زنده در مرورگر",
     creatures: "مسابقهٔ موجودات", tsp: "مسیر شهرهای ایران", text: "تکامل متن", knapsack: "کوله‌پشتی",
-    landscape: "چشم‌انداز راسترین", image: "تکامل تصویر", neuro: "نوروتکامل", race: "مسابقهٔ الگوریتم‌ها",
+    landscape: "چشم‌انداز راسترین", image: "تکامل تصویر", neuro: "نوروتکامل", race: "مسابقهٔ الگوریتم‌ها", pareto: "چندهدفه پارتو",
     gen: "نسل", best: "بهترین برازندگی", avg: "میانگین", diversity: "تنوع", pop: "جمعیت",
     mut: "نرخ جهش", cross: "نرخ ترکیب", sel: "انتخاب", tournament: "مسابقه‌ای", roulette: "چرخ رولت",
     pause: "توقف", play: "ادامه", step: "یک نسل", reset: "از اول", speed: "سرعت", stamina: "استقامت",
@@ -24,10 +25,10 @@ const T = {
     compare: "مقایسهٔ دو تنظیم", share: "اشتراک بذر", exportRun: "خروجی اجرا", importRun: "ورودی اجرا",
     seed: "بذر", hall: "تالار افتخار", keys: "میانبرها:", weight: "وزن", value: "ارزش",
     capacity: "ظرفیت", eaten: "غذای خورده", live: "زنده", replay: "بازپخش نسل",
-    compareLabel: "تنظیم دوم (جهش ×۲٫۵)", copied: "لینک کپی شد ✓", racerGa: "الگوریتم ژنتیک", racerGreedy: "حریصانه + جستجوی محلی", racerRandom: "جستجوی تصادفی", racerAnnealing: "شبیه‌سازی تبرید", evaluations: "ارزیابی", winner: "برنده", raceNote: "هر چهار روش روی همان کوله‌پشتی با بودجهٔ برابر ۱۲۰۰۰ ارزیابی و بذر یکسان" },
+    compareLabel: "تنظیم دوم (جهش ×۲٫۵)", copied: "لینک کپی شد ✓", racerGa: "الگوریتم ژنتیک", racerGreedy: "حریصانه + جستجوی محلی", racerRandom: "جستجوی تصادفی", racerAnnealing: "شبیه‌سازی تبرید", evaluations: "ارزیابی", winner: "برنده", raceNote: "هر چهار روش روی همان کوله‌پشتی با بودجهٔ برابر ۱۲۰۰۰ ارزیابی و بذر یکسان", volume: "حجم", paretoFront: "جبههٔ پارتو", hypervolume: "ابر‌حجم", paretoNote: "بیشینه‌کردن ارزش و کمینه‌کردن وزن و حجم هم‌زمان با NSGA-II؛ نقطه‌های بزرگ روی جبههٔ پارتو هستند و رنگ یعنی حجم" },
   en: { title: "Evolutionary Algorithm Lab", sub: "v2 — seven evolving worlds, island model & adaptive mutation, live in your browser",
     creatures: "Creature race", tsp: "Iranian cities route", text: "Text evolution", knapsack: "Knapsack",
-    landscape: "Rastrigin landscape", image: "Image evolution", neuro: "Neuroevolution", race: "Algorithm race",
+    landscape: "Rastrigin landscape", image: "Image evolution", neuro: "Neuroevolution", race: "Algorithm race", pareto: "Pareto multi-objective",
     gen: "Generation", best: "Best fitness", avg: "Average", diversity: "Diversity", pop: "Population",
     mut: "Mutation rate", cross: "Crossover rate", sel: "Selection", tournament: "Tournament", roulette: "Roulette",
     pause: "Pause", play: "Play", step: "Step", reset: "Reset", speed: "Speed", stamina: "Stamina",
@@ -37,7 +38,7 @@ const T = {
     compare: "Compare two configs", share: "Share seed", exportRun: "Export run", importRun: "Import run",
     seed: "Seed", hall: "Hall of fame", keys: "Keys:", weight: "Weight", value: "Value",
     capacity: "Capacity", eaten: "Food eaten", live: "live", replay: "replaying generation",
-    compareLabel: "Config B (mutation ×2.5)", copied: "Link copied ✓", racerGa: "Genetic algorithm", racerGreedy: "Greedy + local search", racerRandom: "Random search", racerAnnealing: "Simulated annealing", evaluations: "evaluations", winner: "Winner", raceNote: "All four methods on the same knapsack, equal 12,000-evaluation budget, same seed" },
+    compareLabel: "Config B (mutation ×2.5)", copied: "Link copied ✓", racerGa: "Genetic algorithm", racerGreedy: "Greedy + local search", racerRandom: "Random search", racerAnnealing: "Simulated annealing", evaluations: "evaluations", winner: "Winner", raceNote: "All four methods on the same knapsack, equal 12,000-evaluation budget, same seed", volume: "Volume", paretoFront: "Pareto front", hypervolume: "Hypervolume", paretoNote: "Maximise value, minimise weight and volume at once with NSGA-II; big dots are the Pareto front, colour = volume" },
 } as const;
 
 const params = new URLSearchParams(location.search);
@@ -69,6 +70,7 @@ const PROBLEMS: Record<Mode, { problem: never; pop: number; mut: number }> = {
   image: { problem: imageProblem as never, pop: 90, mut: 0.1 },
   neuro: { problem: neuroProblem as never, pop: 110, mut: 0.08 },
   race: { problem: knapsackProblem as never, pop: 100, mut: 0.04 },
+  pareto: { problem: knapsackProblem as never, pop: 120, mut: 0.04 },
 };
 function makeGa(m: Mode, cfg: GaConfig): AnyGa {
   const p = PROBLEMS[m];
@@ -87,6 +89,7 @@ for (const m of MODES) {
 let raceCache: RaceResult | null = null;
 let raceSeed = -1;
 function race(): RaceResult { if (!raceCache || raceSeed !== config.seed) { raceCache = runRace(config.seed); raceSeed = config.seed; } return raceCache; }
+let nsga = new Nsga2(120, config.seed);
 const active = (): AnyGa => gas[mode];
 const shadow = (): AnyGa => shadows[mode];
 
@@ -113,6 +116,7 @@ function resetAll(): void {
     shadows[m] = makeGa(m, { ...config, mutationRate: Math.min(0.5, config.mutationRate * 2.5 + 0.05) });
   }
   scrubbing = false;
+  nsga = new Nsga2(120, config.seed);
 }
 function displayGenome(): unknown {
   const ga = active();
@@ -283,6 +287,30 @@ function drawStage(): void {
     $("detail").innerHTML = `<b>${t.raceNote}</b><br>` + result.racers.map((r) =>
       `${labels[r.kind]}: <b>${t.value} ${r.value}</b> · ${t.weight} ${r.weight}/${KNAPSACK_CAPACITY} · ${r.evaluations} ${t.evaluations}`).join("<br>")
       + `<br>🏆 <b>${t.winner}: ${labels[result.winner]}</b>`;
+  } else if (mode === "pareto") {
+    const x0 = 76, x1 = W - 40, y0 = 44, y1 = H - 66;
+    const maxW = 95, maxV = 230;
+    ctx.strokeStyle = "#cbbd97"; ctx.lineWidth = 2;
+    ctx.beginPath(); ctx.moveTo(x0, y0); ctx.lineTo(x0, y1); ctx.lineTo(x1, y1); ctx.stroke();
+    ctx.fillStyle = "#5b6b7f"; ctx.font = "13px system-ui";
+    ctx.fillText(`${t.weight} →`, x1 - 70, H - 36);
+    ctx.fillText(`${t.value} ↑`, 16, y0 - 14);
+    const px = (w: number) => x0 + (w / maxW) * (x1 - x0);
+    const py = (v: number) => y1 - (v / maxV) * (y1 - y0);
+    const front = nsga.front;
+    ctx.strokeStyle = "#0e7c86"; ctx.lineWidth = 3; ctx.beginPath();
+    front.forEach((ind, i) => { i ? ctx.lineTo(px(ind.objectives.weight), py(ind.objectives.value)) : ctx.moveTo(px(ind.objectives.weight), py(ind.objectives.value)); });
+    ctx.stroke();
+    for (const ind of nsga.population) {
+      const o = ind.objectives, onFront = ind.rank === 0;
+      ctx.fillStyle = `hsl(${210 - Math.min(1, o.volume / 90) * 180} 75% ${onFront ? 45 : 68}%)`;
+      ctx.beginPath(); ctx.arc(px(o.weight), py(o.value), onFront ? 7 : 4, 0, 7); ctx.fill();
+      if (onFront) { ctx.strokeStyle = "#18273a"; ctx.lineWidth = 1.6; ctx.stroke(); }
+    }
+    const bestValue = Math.max(...front.map((i) => i.objectives.value));
+    const lightest = Math.min(...front.map((i) => i.objectives.weight));
+    $("detail").innerHTML = `<b>${t.paretoNote}</b><br>${t.paretoFront}: <b>${front.length}</b> · ${t.hypervolume}: <b>${nsga.hypervolume().toFixed(0)}</b> · ${t.value} ↑ ${bestValue} · ${t.weight} ↓ ${lightest}<br>`
+      + front.slice(0, 6).map((i) => `${t.value} ${i.objectives.value} · ${t.weight} ${i.objectives.weight} · ${t.volume} ${i.objectives.volume}`).join(" &nbsp;|&nbsp; ");
   } else {
     const sim = simulateNeuro(genome as number[]);
     ctx.strokeStyle = "#e5d9bd"; ctx.lineWidth = 2;
@@ -356,6 +384,7 @@ function syncStats(): void {
 function tick(): void {
   frame++;
   if (running && frame % 6 === 0) {
+    if (mode === "pareto") nsga.step();
     active().step();
     if (comparing) shadow().step();
   }
@@ -373,7 +402,7 @@ $("langBtn").addEventListener("click", () => {
   applyLang();
 });
 $("playBtn").addEventListener("click", () => { running = !running; applyLang(); });
-$("stepBtn").addEventListener("click", () => { active().step(); if (comparing) shadow().step(); });
+$("stepBtn").addEventListener("click", () => { if (mode === "pareto") nsga.step(); active().step(); if (comparing) shadow().step(); });
 $("resetBtn").addEventListener("click", resetAll);
 $("compareBtn").addEventListener("click", () => { comparing = !comparing; applyLang(); });
 $("scrub").addEventListener("input", (e) => {
@@ -455,7 +484,7 @@ document.addEventListener("keydown", (e) => {
   else if (e.key === "n" || e.key === "N") { active().step(); if (comparing) shadow().step(); }
   else if (e.key === "r" || e.key === "R") resetAll();
   else if (e.key === "l" || e.key === "L") $("langBtn").click();
-  else if (/^[1-8]$/.test(e.key)) setMode(MODES[Number(e.key) - 1]);
+  else if (/^[1-9]$/.test(e.key)) setMode(MODES[Number(e.key) - 1]);
 });
 
 ($("pop") as HTMLInputElement).value = String(config.populationSize);

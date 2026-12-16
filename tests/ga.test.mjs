@@ -117,3 +117,26 @@ test("algorithm race: equal budget, GA beats random, all feasible", () => {
   assert.ok(["ga", "greedy", "annealing"].includes(r.winner));
   assert.deepEqual(runRace(42, 12000).racers.map((x) => x.value), r.racers.map((x) => x.value));
 });
+
+import { Nsga2, dominates, nondominatedSort, objectivesOf } from "../dist/pareto.js";
+test("pareto dominance and nondominated sorting", () => {
+  assert.ok(dominates({ value: 100, weight: 40, volume: 30 }, { value: 90, weight: 45, volume: 35 }));
+  assert.ok(!dominates({ value: 100, weight: 50, volume: 30 }, { value: 90, weight: 45, volume: 35 }));
+  const mk = (value, weight, volume) => ({ genome: [], objectives: { value, weight, volume }, rank: -1, crowding: 0 });
+  const fronts = nondominatedSort([mk(100, 40, 30), mk(90, 45, 35), mk(80, 30, 20)]);
+  assert.equal(fronts[0].length, 2);
+  assert.equal(fronts[1].length, 1);
+});
+test("NSGA-II front is nondominated and hypervolume grows", () => {
+  const nsga = new Nsga2(120, 42);
+  const hv0 = nsga.hypervolume();
+  for (let i = 0; i < 120; i++) nsga.step();
+  const front = nsga.front;
+  assert.ok(front.length >= 5, `front ${front.length}`);
+  for (const a of front) for (const b of front) {
+    if (a !== b) assert.ok(!dominates(a.objectives, b.objectives), "front member dominates another");
+  }
+  assert.ok(nsga.hypervolume() > hv0, `${hv0} -> ${nsga.hypervolume()}`);
+  assert.ok(Math.max(...front.map((i) => i.objectives.value)) >= 180);
+  assert.deepEqual(objectivesOf(front[0].genome), front[0].objectives);
+});
