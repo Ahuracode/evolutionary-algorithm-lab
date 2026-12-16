@@ -1,16 +1,18 @@
 {
   "name": "evolutionary-algorithm-lab",
-  "version": "4.0.0",
-  "description": "Generic seeded genetic-algorithm engine (TypeScript) + NSGA-II, algorithm race, 8 problem worlds and a company business-optimisation suite (scheduling, delivery, marketing, production); bilingual interactive lab.",
+  "version": "5.0.0",
+  "description": "Generic seeded genetic-algorithm engine (TypeScript) + NSGA-II, algorithm race, 8 problem worlds, company business-optimisation suite and company platform (dashboard, pricing, warehouse, job scheduling, Excel/Sheets, roles/audit, REST API); bilingual interactive lab.",
   "type": "module",
   "scripts": {
     "build": "tsc -p tsconfig.json",
-    "test": "npm run build && node --test tests/ga.test.mjs tests/business.test.mjs",
+    "test": "npm run build && node --test tests/ga.test.mjs tests/business.test.mjs tests/company.test.mjs",
     "start": "npm run build && npx --yes serve . -l 4173",
     "benchmark": "npm run build && node scripts/benchmark.mjs",
     "benchmark:write": "npm run build && node scripts/benchmark.mjs --write",
     "prepack": "npm run build",
-    "pack:check": "npm pack --dry-run"
+    "pack:check": "npm pack --dry-run",
+    "api": "npm run build && node server.mjs",
+    "coverage": "npm run build && node --experimental-test-coverage --test tests/ga.test.mjs tests/business.test.mjs tests/company.test.mjs"
   },
   "devDependencies": {
     "typescript": "^5.7.0"
@@ -42,6 +44,14 @@
     "./business": {
       "types": "./dist/business.d.ts",
       "import": "./dist/business.js"
+    },
+    "./company": {
+      "types": "./dist/company.d.ts",
+      "import": "./dist/company.js"
+    },
+    "./api": {
+      "types": "./dist/api.d.ts",
+      "import": "./dist/api.js"
     }
   },
   "files": [
@@ -50,7 +60,9 @@
     "LICENSE",
     "docs/API.md",
     "docs/BENCHMARKS.md",
-    "docs/BUSINESS.md"
+    "docs/BUSINESS.md",
+    "docs/COMPANY.md",
+    "server.mjs"
   ],
   "keywords": [
     "genetic-algorithm",
@@ -63,7 +75,13 @@
     "vehicle-routing",
     "budget-allocation",
     "production-planning",
-    "business-optimisation"
+    "business-optimisation",
+    "dynamic-pricing",
+    "warehouse-slotting",
+    "production-scheduling",
+    "rest-api",
+    "openapi",
+    "dashboard"
   ],
   "repository": {
     "type": "git",

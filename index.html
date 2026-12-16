@@ -2,8 +2,12 @@
 <html lang="fa" dir="rtl">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Evolutionary Algorithm Lab v4 — آزمایشگاه الگوریتم تکاملی</title>
-<meta name="description" content="Interactive genetic algorithm lab v4: eight evolving worlds plus a company business-optimisation suite — shift scheduling, delivery routes, marketing budget and production planning with CSV import/export. Bilingual FA/EN.">
+<meta name="theme-color" content="#0e7c86">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'unsafe-inline'; img-src 'self' data:; connect-src 'self' https://docs.google.com; base-uri 'self'; form-action 'none'">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<title>Evolutionary Algorithm Lab v5 — آزمایشگاه الگوریتم تکاملی</title>
+<meta name="description" content="Interactive genetic algorithm lab v5: eight evolving worlds, a company business-optimisation suite and a company platform — dashboard, dynamic pricing, warehouse slotting, production scheduling, Excel/Sheets, roles/audit and a REST API. Bilingual FA/EN.">
 <style>
 *{box-sizing:border-box}body{margin:0;font-family:system-ui,"Segoe UI",Tahoma,"Noto Sans Arabic",sans-serif;background:#f3ead6;color:#18273a}
 header{padding:22px 20px 6px;display:flex;justify-content:space-between;align-items:start;gap:12px;flex-wrap:wrap}
@@ -29,8 +33,13 @@ footer{padding:0 20px 26px;color:#5b6b7f;line-height:1.9}
 a{color:#0e7c86;font-weight:700}
 kbd{background:#18273a;color:#fff;border-radius:5px;padding:1px 6px;font-size:12px}
 
-#business{margin:0 20px 18px}
-#business h2{margin:4px 0;font-size:24px}
+#business,#company{margin:0 20px 18px}
+#business h2,#company h2{margin:4px 0;font-size:24px}
+#company h3{margin:18px 0 6px}
+.skip{position:absolute;inset-inline-start:-9999px}.skip:focus{inset-inline-start:12px;top:12px;background:#fff;padding:8px 14px;border-radius:8px;z-index:9}
+#coCsv,#coApiBody{width:100%;min-height:130px;font-family:ui-monospace,monospace;font-size:13px;direction:ltr;text-align:left;border:2px solid #18273a;border-radius:12px;padding:10px;background:#fdf8ec}
+#coApiOut{direction:ltr;text-align:left;background:#18273a;color:#d1fae5;border-radius:12px;padding:12px;overflow:auto;max-height:320px;font-size:12px}
+@media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important;transition:none!important}}
 #bizSub,#bizDesc,#bizNote{color:#5b6b7f;line-height:1.9}
 .biz-tabs{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0}
 #bizCsv{width:100%;min-height:150px;font-family:ui-monospace,monospace;font-size:13px;direction:ltr;text-align:left;border:2px solid #18273a;border-radius:12px;padding:10px;background:#fdf8ec}
@@ -49,6 +58,7 @@ kbd{background:#18273a;color:#fff;border-radius:5px;padding:1px 6px;font-size:12
 </style>
 </head>
 <body>
+<a class="skip" href="#business">Skip to business tools</a>
 <header>
   <div><h1 id="title"></h1><p id="sub"></p></div>
   <button id="presentBtn" data-i18n="present"></button>
@@ -65,7 +75,8 @@ kbd{background:#18273a;color:#fff;border-radius:5px;padding:1px 6px;font-size:12
   <button data-mode="race" data-i18n="race"></button>
   <button data-mode="pareto" data-i18n="pareto"></button>
   <button data-mode="cars" data-i18n="cars"></button>
-  <button id="bizNav" data-i18n="business" onclick="document.getElementById('business').scrollIntoView({behavior:'smooth'})"></button>
+  <button id="bizNav" data-i18n="business"></button>
+  <button id="coNav">🏢</button>
 </nav>
 <main>
   <section class="card">
@@ -147,12 +158,53 @@ kbd{background:#18273a;color:#fff;border-radius:5px;padding:1px 6px;font-size:12
   <div id="bizResult"></div>
   <p id="bizNote"></p>
 </section>
+<section id="company" class="card" aria-labelledby="coTitle">
+  <h2 id="coTitle"></h2><p id="coSub"></p>
+  <div class="row">
+    <label class="biz-param"><span id="coUserLabel"></span><select id="coUser"></select></label>
+    <span id="coViewerNote" role="status"></span>
+  </div>
+  <p id="coAuthNote"></p>
+  <h3 id="coDashTitle"></h3>
+  <div id="coDash"></div>
+  <canvas id="coChart" width="640" height="190" role="img" aria-label="Average saving by tool chart"></canvas>
+  <div class="row"><button id="coClearBtn"></button></div>
+  <div id="coTabs" class="biz-tabs"></div>
+  <p id="coDesc"></p>
+  <textarea id="coCsv" spellcheck="false" aria-label="Company data CSV"></textarea>
+  <div class="row">
+    <button id="coRunBtn"></button>
+    <button id="coImportBtn"></button>
+    <button id="coSheetsBtn"></button>
+    <button id="coSampleBtn"></button>
+    <button id="coExportBtn"></button>
+    <button id="coXlsxBtn"></button>
+    <input id="coFile" type="file" accept=".csv,.xlsx,text/csv" hidden>
+  </div>
+  <div class="biz-params">
+    <span id="coParams" style="display:contents"></span>
+    <label class="biz-param"><span id="coSeedLabel"></span><input id="coSeed" type="number" value="42"></label>
+  </div>
+  <div id="coErrors" role="alert"></div>
+  <div id="coResult" aria-live="polite"></div>
+  <h3 id="coApiTitle"></h3><p id="coApiDesc"></p>
+  <div class="row">
+    <select id="coApiTool" aria-label="API tool"></select>
+    <button id="coApiRunBtn"></button>
+  </div>
+  <textarea id="coApiBody" spellcheck="false" aria-label="API request JSON"></textarea>
+  <pre id="coApiOut"></pre>
+  <h3 id="coAuditTitle"></h3>
+  <div id="coAudit"></div>
+</section>
 <footer>
   🧬 <a href="https://github.com/Ahuracode/evolutionary-algorithm-lab">github.com/Ahuracode/evolutionary-algorithm-lab</a>
-  · v4.0.0 · TypeScript · <span data-i18n="keys"></span>
+  · v5.0.0 · TypeScript · <span data-i18n="keys"></span>
   <kbd>Space</kbd> <kbd>N</kbd> <kbd>R</kbd> <kbd>L</kbd> <kbd>1</kbd>–<kbd>9</kbd> <kbd>0</kbd>
 </footer>
 <script type="module" src="dist/main.js"></script>
 <script type="module" src="dist/business-ui.js"></script>
+<script type="module" src="dist/company-ui.js"></script>
+<noscript><p style="padding:20px">This lab needs JavaScript. / این آزمایشگاه به جاوااسکریپت نیاز دارد.</p></noscript>
 </body>
 </html>

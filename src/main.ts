@@ -14,7 +14,7 @@ type Mode = "creatures" | "tsp" | "text" | "knapsack" | "landscape" | "image" | 
 const MODES: Mode[] = ["creatures", "tsp", "text", "knapsack", "landscape", "image", "neuro", "race", "pareto", "cars"];
 
 const T = {
-  fa: { title: "آزمایشگاه الگوریتم تکاملی", sub: "نسخهٔ ۴ — هشت دنیای تکاملی + بهینه‌سازی کسب‌وکار برای شرکت‌ها: شیفت‌بندی، مسیر تحویل، بودجهٔ بازاریابی و تولید",
+  fa: { title: "آزمایشگاه الگوریتم تکاملی", sub: "نسخهٔ ۵ — هشت دنیای تکاملی + سکوی شرکتی: داشبورد، قیمت‌گذاری، انبار، تولید، اکسل و API",
     creatures: "مسابقهٔ موجودات", tsp: "مسیر شهرهای ایران", text: "تکامل متن", knapsack: "کوله‌پشتی",
     landscape: "چشم‌انداز راسترین", image: "تکامل تصویر", neuro: "نوروتکامل", race: "مسابقهٔ الگوریتم‌ها", pareto: "چندهدفه پارتو", cars: "ماشین‌های مسابقه‌ای", business: "💼 بهینه‌سازی کسب‌وکار",
     gen: "نسل", best: "بهترین برازندگی", avg: "میانگین", diversity: "تنوع", pop: "جمعیت",
@@ -27,7 +27,7 @@ const T = {
     seed: "بذر", hall: "تالار افتخار", keys: "میانبرها:", weight: "وزن", value: "ارزش",
     capacity: "ظرفیت", eaten: "غذای خورده", live: "زنده", replay: "بازپخش نسل",
     compareLabel: "تنظیم دوم (جهش ×۲٫۵)", copied: "لینک کپی شد ✓", racerGa: "الگوریتم ژنتیک", racerGreedy: "حریصانه + جستجوی محلی", racerRandom: "جستجوی تصادفی", racerAnnealing: "شبیه‌سازی تبرید", evaluations: "ارزیابی", winner: "برنده", raceNote: "هر چهار روش روی همان کوله‌پشتی با بودجهٔ برابر ۱۲۰۰۰ ارزیابی و بذر یکسان", volume: "حجم", paretoFront: "جبههٔ پارتو", hypervolume: "ابر‌حجم", paretoNote: "بیشینه‌کردن ارزش و کمینه‌کردن وزن و حجم هم‌زمان با NSGA-II؛ نقطه‌های بزرگ روی جبههٔ پارتو هستند و رنگ یعنی حجم", lap: "زمان دور", power: "قدرت موتور", grip: "چسبندگی", aero: "آیرودینامیک", carWeight: "وزن بدنه", gearing: "ضریب دنده", topSpeed: "سرعت نهایی", present: "▶ حالت ارائه", prev: "قبلی", next: "بعدی", exitPresent: "خروج از ارائه", stepOf: "گام" },
-  en: { title: "Evolutionary Algorithm Lab", sub: "v4 — eight evolving worlds + company business optimisation: scheduling, delivery, marketing & production",
+  en: { title: "Evolutionary Algorithm Lab", sub: "v5 — eight evolving worlds + company platform: dashboard, pricing, warehouse, scheduling, Excel & API",
     creatures: "Creature race", tsp: "Iranian cities route", text: "Text evolution", knapsack: "Knapsack",
     landscape: "Rastrigin landscape", image: "Image evolution", neuro: "Neuroevolution", race: "Algorithm race", pareto: "Pareto multi-objective", cars: "Racing cars", business: "💼 Business optimisation",
     gen: "Generation", best: "Best fitness", avg: "Average", diversity: "Diversity", pop: "Population",
@@ -569,3 +569,11 @@ document.addEventListener("keydown", (e) => {
 $("popVal").textContent = String(config.populationSize);
 applyLang();
 tick();
+
+document.getElementById("bizNav")?.addEventListener("click", () =>
+  document.getElementById("business")?.scrollIntoView({ behavior: "smooth" }));
+document.getElementById("coNav")?.addEventListener("click", () =>
+  document.getElementById("company")?.scrollIntoView({ behavior: "smooth" }));
+if ("serviceWorker" in navigator && location.protocol.startsWith("http")) {
+  navigator.serviceWorker.register("sw.js").catch(() => { /* offline is optional */ });
+}

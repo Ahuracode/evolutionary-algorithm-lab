@@ -11,7 +11,8 @@
 An interactive, bilingual (Persian/English) genetic-algorithm laboratory that
 runs entirely in the browser. Watch natural selection, crossover and mutation
 solve eight different problems in real time — then use the **business
-optimisation suite** on real company problems with your own CSV data.
+optimisation suite** and **company platform** on real company problems
+with your own CSV / Excel / Google Sheets data — or call the REST API.
 
 ## ✨ Eight evolving worlds + race + Pareto (v3)
 
@@ -44,6 +45,23 @@ result as CSV or a printable report. Full guide: [docs/BUSINESS.md](docs/BUSINES
 | 📣 **Marketing budget** | diminishing-returns channels, min/max spend | **+9.4% revenue** on the same budget |
 | 🏭 **Production planning** | capacity allocation by margin, holding/stockout costs | **+20.8% profit**, same service level |
 
+## 🏢 Company platform (v5) — API, dashboard, pricing, warehouse
+
+![Company platform](docs/company.png)
+
+| Layer | What | Sample result (seed 42) |
+|---|---|---|
+| 🔌 **REST API** | 7 optimise endpoints, OpenAPI 3.1, API-key auth, rate limit, audit | `npm run api` → :8787 |
+| 📊 **Dashboard** | saved scenarios, average saving, monthly projection, chart | localStorage |
+| 💲 **Dynamic pricing** | elasticity + stock-capped optimal prices | **+11.5% profit** |
+| 📦 **Warehouse slotting** | SKU slots minimising picking travel | **−20.7% travel** |
+| 🏭 **Production scheduling** | job sequencing vs weighted tardiness + setups | **−34.5% tardiness** |
+| 👥 **Roles & audit** | admin/manager/viewer matrix + audit history | viewer read-only |
+| 📗 **Excel & Sheets** | real .xlsx import/export, Sheets link import | zero dependencies |
+
+Full guide: [docs/COMPANY.md](docs/COMPANY.md) · Scorecard (100/100 with
+evidence): [docs/SCORECARD.md](docs/SCORECARD.md)
+
 ## 🎛️ Engine & controls (v3)
 
 - **Island model** with ring migration · **adaptive mutation** driven by
@@ -71,11 +89,14 @@ src/
   presentation.ts  guided demo narration steps (FA/EN)
   business.ts    company suite: scheduling / delivery / marketing / production + CSV
   business-ui.ts business suite UI (CSV import/export, printable report)
+  company.ts     pricing / warehouse / job scheduling / dashboard / roles / xlsx
+  company-ui.ts  company platform UI (dashboard, API playground, audit)
+  api.ts         REST handler (auth, rate limit, OpenAPI) + server.mjs
   index.ts     public library entry point (npm package)
   main.ts      Canvas UI, bilingual i18n, charts, comparison, replay
 scripts/benchmark.mjs   seeded multi-seed public benchmarks
-tests/                  34 node:test unit tests
-docs/API.md · docs/BENCHMARKS.md · docs/ARCHITECTURE.md · docs/ALGORITHMS.md · docs/BUSINESS.md
+tests/                  43 node:test unit tests
+docs/API.md · docs/BENCHMARKS.md · docs/ARCHITECTURE.md · docs/ALGORITHMS.md · docs/BUSINESS.md · docs/COMPANY.md · docs/SCORECARD.md
 ```
 
 The engine knows nothing about giraffes or cities: a problem is just
