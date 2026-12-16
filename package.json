@@ -1,6 +1,6 @@
 {
   "name": "evolutionary-algorithm-lab",
-  "version": "6.1.0",
+  "version": "6.2.0",
   "description": "EvoOpt \u2014 commercial business-optimisation platform + evolutionary logo generator: seeded GA engine, company tools, auth/tenants/billing, bilingual FA/EN.",
   "type": "module",
   "scripts": {

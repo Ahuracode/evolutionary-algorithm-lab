@@ -33,6 +33,13 @@ export interface LogoGenome {
   goldShare: number;      // gold accent share (tassel + summit dot)
   tealShare: number;      // teal vs sky balance in path/book
   navyDepth: number;      // navy darkness
+  // Pattern genes distilled from the user's 13-logo reference collection
+  // (style features only — no reference logo is copied):
+  compassSize: number;    // compass-star guide emblem above the book
+  arcLaurel: number;      // dotted arc / laurel framing strength
+  centerStack: number;    // centred vertical emblem-over-book stacking
+  arrowRise: number;      // rising arrow tip on the path summit
+  lineStyle: number;      // thin-line emblem vs bold flat fill balance
 }
 
 export const LOGO_GENES = [
@@ -40,16 +47,22 @@ export const LOGO_GENES = [
   "capSize", "capAngle", "capLift", "tassel", "stethoSpread", "stethoDrop",
   "chestpiece", "crossSize", "symmetry", "spacing", "stroke", "goldShare",
   "tealShare", "navyDepth",
+  "compassSize", "arcLaurel", "centerStack", "arrowRise", "lineStyle",
 ] as const satisfies readonly (keyof LogoGenome)[];
 
 /** Design-prior targets: where a calm, readable mark wants each gene. */
 const TARGET: LogoGenome = {
-  bookWidth: 0.72, bookCurve: 0.55, bookLayers: 0.42, pathSteps: 0.5,
-  pathCurve: 0.58, pathWidth: 0.55, capSize: 0.66, capAngle: 0.46,
-  capLift: 0.55, tassel: 0.5, stethoSpread: 0.62, stethoDrop: 0.55,
-  chestpiece: 0.5, crossSize: 0.42, symmetry: 0.62, spacing: 0.6,
-  stroke: 0.52, goldShare: 0.34, tealShare: 0.58, navyDepth: 0.68,
+  bookWidth: 0.8, bookCurve: 0.5, bookLayers: 0.34, pathSteps: 0.46,
+  pathCurve: 0.5, pathWidth: 0.5, capSize: 0.62, capAngle: 0.5,
+  capLift: 0.58, tassel: 0.46, stethoSpread: 0.58, stethoDrop: 0.52,
+  chestpiece: 0.46, crossSize: 0.4, symmetry: 0.86, spacing: 0.68,
+  stroke: 0.44, goldShare: 0.46, tealShare: 0.36, navyDepth: 0.76,
+  compassSize: 0.62, arcLaurel: 0.52, centerStack: 0.84,
+  arrowRise: 0.54, lineStyle: 0.58,
 };
+
+/** Exported pattern priors from the reference collection (for docs/tests). */
+export const LOGO_PATTERN_PRIORS: Readonly<LogoGenome> = TARGET;
 
 const clamp01 = (v: number) => Math.min(1, Math.max(0, v));
 const near = (v: number, target: number, width = 0.34) =>
@@ -57,7 +70,7 @@ const near = (v: number, target: number, width = 0.34) =>
 
 export interface LogoFitnessParts {
   total: number; simplicity: number; readability: number;
-  balance: number; brand: number; harmony: number;
+  balance: number; brand: number; harmony: number; pattern: number;
 }
 
 /**
@@ -101,21 +114,33 @@ export function logoFitnessParts(g: LogoGenome): LogoFitnessParts {
   const crowding = Math.max(0, g.capSize + g.stethoSpread - 1.45) * 0.35;
   const pathEatsBook = Math.max(0, g.pathWidth + g.bookLayers - 1.35) * 0.25;
   const topHeavy = Math.max(0, g.capSize - g.bookWidth - 0.18) * 0.3;
+  // Reference-collection pattern match: centred emblem over a wide open
+  // book, compass-star guide, dotted-arc/laurel framing, rising arrow,
+  // navy+gold dominance with restrained teal, thin-line/flat balance.
+  const pattern =
+    0.2 * near(g.compassSize, 0.62, 0.42) +
+    0.16 * near(g.centerStack, 0.84, 0.4) +
+    0.14 * near(g.symmetry, 0.86, 0.4) +
+    0.12 * near(g.arcLaurel, 0.52, 0.46) +
+    0.12 * near(g.arrowRise, 0.54, 0.46) +
+    0.1 * near(g.lineStyle, 0.58, 0.46) +
+    0.08 * near(g.goldShare, 0.46, 0.42) +
+    0.08 * near(g.tealShare, 0.36, 0.42);
   const prior = LOGO_GENES.reduce(
     (sum, k) => sum + near(g[k], TARGET[k], 0.48), 0) / LOGO_GENES.length;
   const total = clamp01(
-    0.22 * simplicity + 0.26 * readability + 0.18 * balance +
-    0.18 * brand + 0.1 * harmony + 0.06 * prior -
+    0.18 * simplicity + 0.22 * readability + 0.15 * balance +
+    0.15 * brand + 0.08 * harmony + 0.18 * pattern + 0.04 * prior -
     crowding - pathEatsBook - topHeavy,
   );
-  return { total, simplicity, readability, balance, brand, harmony };
+  return { total, simplicity, readability, balance, brand, harmony, pattern };
 }
 
 export const logoFitness = (g: LogoGenome): number => logoFitnessParts(g).total;
 
 export const logoProblem: Problem<LogoGenome> = {
   randomGenome: (rng) => Object.fromEntries(
-    LOGO_GENES.map((k) => [k, clamp01(TARGET[k] + rng.gaussian() * 0.38)]),
+    LOGO_GENES.map((k) => [k, clamp01(TARGET[k] + rng.gaussian() * 0.24)]),
   ) as unknown as LogoGenome,
   fitness: logoFitness,
   crossover: (a, b, rng) => Object.fromEntries(LOGO_GENES.map((k) => [
@@ -151,12 +176,12 @@ export function logoSvg(g: LogoGenome, background = "#ffffff"): string {
   const cx = 200 + (g.symmetry - 0.5) * 22;
   const bookHalf = lerp(104, 148, g.bookWidth);
   const bookY = 304;
-  const curve = lerp(20, 52, g.bookCurve);
+  const curve = lerp(30, 64, g.bookCurve);
   const layers = 1 + Math.round(g.bookLayers * 2); // 1..3 page layers
   const steps = 3 + Math.round(g.pathSteps * 2);    // 3..5 steps
   const stepThick = lerp(14, 26, g.pathWidth);
   const capW = lerp(132, 190, g.capSize);
-  const capCx = cx + lerp(10, 38, g.symmetry);
+  const capCx = cx + lerp(38, 4, g.centerStack) + (g.symmetry - 0.5) * 8;
   const capCy = lerp(126, 92, g.capLift);
   const capTilt = lerp(-9, 6, g.capAngle);
   const gap = lerp(5, 16, g.spacing);
@@ -228,9 +253,40 @@ export function logoSvg(g: LogoGenome, background = "#ffffff"): string {
     `<path d="M ${f(capCx - cross * 0.32)} ${f(capCy + boardH * 1.55 - cross)} h ${f(cross * 0.64)} v ${f(cross * 0.68)} h ${f(cross * 0.68)} v ${f(cross * 0.64)} h ${f(-cross * 0.68)} v ${f(cross * 0.68)} h ${f(-cross * 0.64)} v ${f(-cross * 0.68)} h ${f(-cross * 0.68)} v ${f(-cross * 0.64)} h ${f(cross * 0.68)} Z" fill="#ffffff"/>` +
     `</g>`;
 
+  // Compass-star guide emblem (collection's dominant motif): 8-point star
+  // centred above the book, behind the cap, gold/navy, dotted arc around.
+  const compR = lerp(26, 58, g.compassSize);
+  const compCx = cx, compCy = capCy - compR * 0.72;
+  const starPts: string[] = [];
+  for (let i = 0; i < 16; i++) {
+    const ang = (i * Math.PI) / 8 - Math.PI / 2;
+    const r = i % 2 === 0 ? compR : compR * 0.34;
+    starPts.push(`${f(compCx + Math.cos(ang) * r)},${f(compCy + Math.sin(ang) * r)}`);
+  }
+  const arcR = compR * 1.28;
+  const dots: string[] = [];
+  const dotCount = Math.round(lerp(0, 14, g.arcLaurel));
+  for (let i = 0; i < dotCount; i++) {
+    const ang = Math.PI * (0.95 + (i / Math.max(1, dotCount - 1)) * 1.1);
+    dots.push(`<circle cx="${f(compCx + Math.cos(ang) * arcR)}" cy="${f(compCy + Math.sin(ang) * arcR)}" r="${f(2 + g.arcLaurel * 2.4)}" fill="${GOLD}" opacity="0.85"/>`);
+  }
+  const laurel = g.arcLaurel > 0.35
+    ? `<path d="M ${f(cx - bookHalf - 8)} ${f(bookY + 6)} Q ${f(cx - bookHalf - 26)} ${f(bookY - 92)} ${f(cx - bookHalf + 22)} ${f(bookY - 148)}" fill="none" stroke="${navyC}" stroke-width="${f(3 + g.arcLaurel * 4)}" stroke-linecap="round" opacity="0.55"/>` +
+      `<path d="M ${f(cx + bookHalf + 8)} ${f(bookY + 6)} Q ${f(cx + bookHalf + 26)} ${f(bookY - 92)} ${f(cx + bookHalf - 22)} ${f(bookY - 148)}" fill="none" stroke="${navyC}" stroke-width="${f(3 + g.arcLaurel * 4)}" stroke-linecap="round" opacity="0.55"/>`
+    : "";
+  const compass =
+    dots.join("") +
+    `<polygon points="${starPts.join(" ")}" fill="${GOLD}" stroke="${navyC}" stroke-width="${f(1.5 + g.lineStyle * 2.5)}" stroke-linejoin="round"/>` +
+    `<circle cx="${f(compCx)}" cy="${f(compCy)}" r="${f(compR * 0.16)}" fill="${navyC}"/>`;
+  // Rising arrow tip at the path summit (collection's growth motif).
+  const arrowS = lerp(0, 30, g.arrowRise);
+  const arrow = arrowS > 4
+    ? `<path d="M ${f(capCx + capW * 0.34)} ${f(capCy + capW * 0.3)} L ${f(capCx + capW * 0.34 + arrowS)} ${f(capCy + capW * 0.3 - arrowS)} M ${f(capCx + capW * 0.34 + arrowS * 0.35)} ${f(capCy + capW * 0.3 - arrowS)} L ${f(capCx + capW * 0.34 + arrowS)} ${f(capCy + capW * 0.3 - arrowS)} L ${f(capCx + capW * 0.34 + arrowS)} ${f(capCy + capW * 0.3 - arrowS * 0.35)}" fill="none" stroke="${tealC}" stroke-width="${f(4 + g.arrowRise * 5)}" stroke-linecap="round" stroke-linejoin="round"/>`
+    : "";
+
   const bg = background === "none" ? "" :
     `<rect width="400" height="400" fill="${background}"/>`;
-  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 400" role="img" aria-label="Evolved logo: open book, ascending path, graduation cap and stethoscope">${bg}${bookEls.join("")}${ribbon}${stepEls}${stetho}${cap}</svg>`;
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 400" role="img" aria-label="Evolved logo: open book, ascending path, graduation cap and stethoscope">${bg}${laurel}${bookEls.join("")}${ribbon}${stepEls}${compass}${arrow}${stetho}${cap}</svg>`;
 }
 
 export interface LogoCandidate {
@@ -270,7 +326,7 @@ export function evolveLogos(
     // Keep the shortlist visually distinct, not six near-clones.
     const tooClose = candidates.some((c) => Math.sqrt(
       LOGO_GENES.reduce((sum, k) => sum + (c.genome[k] - genome[k]) ** 2, 0),
-    ) < 0.22);
+    ) < 0.38);
     if (tooClose) continue;
     seen.add(key);
     candidates.push({

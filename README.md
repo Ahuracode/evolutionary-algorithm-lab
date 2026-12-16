@@ -50,15 +50,16 @@ JWT_SECRET=... node server.mjs                   # landing / · lab /app · admi
 | 🎯 **Pareto multi-objective** | knapsack bitmask, 3 objectives | maximise value, minimise weight + volume (NSGA-II) | nondominated sorting + crowding |
 
 
-## 🎓 Logo Evolution (v6.1) — a logo designed by evolution
+## 🎓 Logo Evolution (v6.2) — a logo designed by evolution, patterned on a reference collection
 
 ![Evolved logo candidates](docs/logo.png)
 
-A parametric brand-mark genome — open book + ascending stepped path +
-graduation cap + stethoscope, navy/teal/sky/gold only, no text, shield or
-heartbeat — evolved by the seeded GA. Fitness rewards simplicity,
-small-size readability, balance, brand proportion and colour harmony.
-Seed 42, population 140, 160 generations: **0.651 → 0.981**, six distinct
+A parametric brand-mark genome — wide open-book base + centred emblem +
+compass star/dotted arc + ascending path/rising arrow + graduation cap +
+stethoscope, navy/gold dominant, no text, shield or heartbeat — evolved
+by the seeded GA. Style priors and an 18% pattern-fitness term are
+distilled from a 13-logo reference collection (features only, no copy).
+Seed 42, population 140, 160 generations: **0.709 → 0.947**, six distinct
 candidates in [docs/logo-candidates/](docs/logo-candidates/).
 Live: `?mode=logo` · Guide: [docs/LOGO.md](docs/LOGO.md) ·
 Reproduce: `npm run logo`

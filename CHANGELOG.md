@@ -1,6 +1,17 @@
 # Changelog
 
-## v6.1.0 — Logo Evolution world
+## v6.2.0 — Reference-pattern logo evolution
+- Analysed the user's 13-logo reference collection (style features only):
+  wide open-book base, centred emblem stack, compass/north star with
+  dotted arc, graduation cap + laurel framing, rising arrow/steps,
+  navy+gold dominance, symmetry and negative space
+- Five pattern genes (compassSize, arcLaurel, centerStack, arrowRise,
+  lineStyle), pattern priors + tighter seeded population, 18%
+  reference-pattern fitness term, LOGO_PATTERN_PRIORS export
+- Seeded rerun (seed 42, pop 140, 160 gens): 0.709 -> 0.947, six
+  distinct candidates in docs/logo-candidates
+
+## v6.2.0 — Logo Evolution world
 - Parametric logo genome (book, stepped path, graduation cap, stethoscope;
   navy/teal/sky/gold; no text/shield/heartbeat) evolved by the seeded GA
 - Fitness: simplicity, small-size readability, balance, brand, colour harmony

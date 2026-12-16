@@ -13,7 +13,7 @@ test("logo genome has all brand genes in [0,1]", () => {
       assert.ok(ind.genome[k] >= 0 && ind.genome[k] <= 1, `${k}=${ind.genome[k]}`);
     }
   }
-  assert.equal(LOGO_GENES.length, 20);
+  assert.equal(LOGO_GENES.length, 25);
 });
 
 test("logo fitness parts are bounded and total improves with evolution", () => {
@@ -57,8 +57,22 @@ test("logo SVG contains cap/book/path/stethoscope and no text/shield/heartbeat",
 });
 
 test("library exports the logo world", () => {
-  assert.equal(lib.VERSION, "6.1.0");
-  for (const name of ["logoProblem", "logoSvg", "logoFitness", "evolveLogos", "LOGO_GENES"]) {
+  assert.equal(lib.VERSION, "6.2.0");
+  for (const name of ["logoProblem", "logoSvg", "logoFitness", "evolveLogos", "LOGO_GENES", "LOGO_PATTERN_PRIORS"]) {
     assert.ok(lib[name] !== undefined, name);
   }
+});
+
+test("reference-collection pattern priors are encoded and rewarded", async () => {
+  const { LOGO_PATTERN_PRIORS } = await import("../dist/logo.js");
+  assert.ok(LOGO_PATTERN_PRIORS.symmetry > 0.8);
+  assert.ok(LOGO_PATTERN_PRIORS.centerStack > 0.8);
+  assert.ok(LOGO_PATTERN_PRIORS.compassSize > 0.5);
+  const atPrior = logoFitnessParts({ ...LOGO_PATTERN_PRIORS });
+  assert.ok(atPrior.pattern > 0.95, `pattern ${atPrior.pattern}`);
+  const offPattern = logoFitnessParts({ ...LOGO_PATTERN_PRIORS,
+    compassSize: 0, centerStack: 0, symmetry: 0, arcLaurel: 0, arrowRise: 0 });
+  assert.ok(atPrior.pattern > offPattern.pattern + 0.4);
+  assert.ok(logoSvg({ ...LOGO_PATTERN_PRIORS }).includes("<polygon"),
+    "compass star rendered");
 });

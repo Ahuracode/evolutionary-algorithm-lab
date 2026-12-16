@@ -41,10 +41,10 @@ export {
   type Employee, type Stop, type Channel, type Product, type FleetConfig,
   type ScheduleResult, type DeliveryResult, type MarketingResult, type ProductionResult,
 } from "./business.js";
-export const VERSION = "6.1.0";
+export const VERSION = "6.2.0";
 export * from "./company.js";
 export * from "./api.js";
 export {
-  logoProblem, logoSvg, logoFitness, logoFitnessParts, evolveLogos, LOGO_GENES,
+  logoProblem, logoSvg, logoFitness, logoFitnessParts, evolveLogos, LOGO_GENES, LOGO_PATTERN_PRIORS,
   type LogoGenome, type LogoFitnessParts, type LogoCandidate, type LogoEvolutionResult,
 } from "./logo.js";
