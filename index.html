@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Evolutionary Algorithm Lab — آزمایشگاه الگوریتم تکاملی</title>
+<meta name="description" content="Interactive genetic algorithm lab: evolve creatures, Iranian-city routes and text. Bilingual FA/EN.">
+<style>
+*{box-sizing:border-box}body{margin:0;font-family:system-ui,"Segoe UI",Tahoma,"Noto Sans Arabic",sans-serif;background:#f3ead6;color:#18273a}
+header{padding:22px 20px 6px;display:flex;justify-content:space-between;align-items:start;gap:12px;flex-wrap:wrap}
+h1{margin:0;font-size:30px}header p{margin:4px 0 0;color:#5b6b7f}
+button,select{font:inherit;padding:8px 16px;border:2px solid #18273a;border-radius:999px;background:#fff;cursor:pointer;font-weight:700}
+button.on{background:#0e7c86;color:#fff;border-color:#0e7c86}
+.tabs,.controls{display:flex;gap:8px;flex-wrap:wrap;padding:12px 20px;align-items:center}
+main{display:grid;grid-template-columns:1fr 320px;gap:14px;padding:0 20px 24px}
+@media(max-width:900px){main{grid-template-columns:1fr}}
+.card{background:#fff;border:2px solid #18273a;border-radius:16px;padding:12px;box-shadow:5px 5px 0 #18273a22}
+canvas{width:100%;height:auto;display:block;border-radius:10px}
+#stats{display:flex;gap:18px;flex-wrap:wrap;padding:10px 4px 2px;font-size:17px}
+#detail{padding:6px 4px;color:#33475e;line-height:1.9}
+label{display:flex;justify-content:space-between;gap:8px;margin:12px 0 2px;font-weight:700}
+input[type=range]{width:100%;accent-color:#0e7c86}
+footer{padding:0 20px 26px;color:#5b6b7f}
+a{color:#0e7c86;font-weight:700}
+</style>
+</head>
+<body>
+<header>
+  <div><h1 id="title"></h1><p id="sub"></p></div>
+  <button id="langBtn">EN</button>
+</header>
+<nav class="tabs">
+  <button data-mode="creatures" class="on" data-i18n="creatures"></button>
+  <button data-mode="tsp" data-i18n="tsp"></button>
+  <button data-mode="text" data-i18n="text"></button>
+</nav>
+<main>
+  <section class="card">
+    <canvas id="stage" width="920" height="480"></canvas>
+    <div id="stats"></div><div id="detail"></div>
+  </section>
+  <aside class="card">
+    <div class="controls" style="padding:0">
+      <button id="playBtn"></button>
+      <button id="stepBtn" data-i18n="step"></button>
+      <button id="resetBtn" data-i18n="reset"></button>
+    </div>
+    <label><span data-i18n="pop"></span><span id="popVal">80</span></label>
+    <input id="pop" type="range" min="20" max="240" step="10" value="80">
+    <label><span data-i18n="mut"></span><span id="mutVal">0.08</span></label>
+    <input id="mut" type="range" min="0" max="40" value="8">
+    <label><span data-i18n="cross"></span><span id="crossVal">0.85</span></label>
+    <input id="cross" type="range" min="0" max="100" value="85">
+    <label><span data-i18n="sel"></span></label>
+    <select id="sel"><option value="tournament" data-i18n="tournament"></option><option value="roulette" data-i18n="roulette"></option></select>
+    <canvas id="chart" width="300" height="150" style="margin-top:14px"></canvas>
+  </aside>
+</main>
+<footer>🧬 <a href="https://github.com/Ahuracode/evolutionary-algorithm-lab">github.com/Ahuracode/evolutionary-algorithm-lab</a> · TypeScript · seeded &amp; reproducible</footer>
+<script type="module" src="dist/main.js"></script>
+</body>
+</html>
