@@ -50,6 +50,19 @@ JWT_SECRET=... node server.mjs                   # landing / · lab /app · admi
 | 🎯 **Pareto multi-objective** | knapsack bitmask, 3 objectives | maximise value, minimise weight + volume (NSGA-II) | nondominated sorting + crowding |
 
 
+## 🎓 Logo Evolution (v6.1) — a logo designed by evolution
+
+![Evolved logo candidates](docs/logo.png)
+
+A parametric brand-mark genome — open book + ascending stepped path +
+graduation cap + stethoscope, navy/teal/sky/gold only, no text, shield or
+heartbeat — evolved by the seeded GA. Fitness rewards simplicity,
+small-size readability, balance, brand proportion and colour harmony.
+Seed 42, population 140, 160 generations: **0.651 → 0.981**, six distinct
+candidates in [docs/logo-candidates/](docs/logo-candidates/).
+Live: `?mode=logo` · Guide: [docs/LOGO.md](docs/LOGO.md) ·
+Reproduce: `npm run logo`
+
 ## 💼 Business optimisation suite (v4) — useful for companies
 
 Four company tools on the same engine, each comparing itself against the
@@ -113,9 +126,10 @@ src/
   company-ui.ts  company platform UI (dashboard, API playground, audit)
   api.ts         REST handler (auth, rate limit, OpenAPI) + server.mjs
   index.ts     public library entry point (npm package)
+  logo.ts      logo-evolution genome, fitness, SVG renderer, candidates
   main.ts      Canvas UI, bilingual i18n, charts, comparison, replay
 scripts/benchmark.mjs   seeded multi-seed public benchmarks
-tests/                  43 node:test unit tests
+tests/                  node:test unit tests (incl. logo evolution)
 docs/API.md · docs/BENCHMARKS.md · docs/ARCHITECTURE.md · docs/ALGORITHMS.md · docs/BUSINESS.md · docs/COMPANY.md · docs/SCORECARD.md
 ```
 

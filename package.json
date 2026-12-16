@@ -1,22 +1,23 @@
 {
   "name": "evolutionary-algorithm-lab",
-  "version": "6.0.0",
-  "description": "EvoOpt — commercial business-optimisation platform: seeded GA engine, 7 company tools, auth/tenants/roles, Stripe billing, admin panel, Docker deploy; bilingual FA/EN.",
+  "version": "6.1.0",
+  "description": "EvoOpt \u2014 commercial business-optimisation platform + evolutionary logo generator: seeded GA engine, company tools, auth/tenants/billing, bilingual FA/EN.",
   "type": "module",
   "scripts": {
     "build": "tsc -p tsconfig.json",
-    "test": "npm run build && node --test tests/ga.test.mjs tests/business.test.mjs tests/company.test.mjs tests/commercial.test.mjs",
+    "test": "npm run build && node --test tests/ga.test.mjs tests/business.test.mjs tests/company.test.mjs tests/commercial.test.mjs tests/logo.test.mjs",
     "start": "npm run build && npx --yes serve . -l 4173",
     "benchmark": "npm run build && node scripts/benchmark.mjs",
     "benchmark:write": "npm run build && node scripts/benchmark.mjs --write",
     "prepack": "npm run build",
     "pack:check": "npm pack --dry-run",
     "api": "npm run build && node server.mjs",
-    "coverage": "npm run build && node --experimental-test-coverage --test tests/ga.test.mjs tests/business.test.mjs tests/company.test.mjs tests/commercial.test.mjs",
+    "coverage": "npm run build && node --experimental-test-coverage --test tests/ga.test.mjs tests/business.test.mjs tests/company.test.mjs tests/commercial.test.mjs tests/logo.test.mjs",
     "serve": "npm run build && node server.mjs",
     "seed": "node scripts/seed-demo.mjs",
     "backup": "node scripts/backup.mjs",
-    "restore": "node scripts/restore.mjs"
+    "restore": "node scripts/restore.mjs",
+    "logo": "npm run build && node scripts/evolve-logo.mjs"
   },
   "devDependencies": {
     "typescript": "^5.7.0"
@@ -56,6 +57,10 @@
     "./api": {
       "types": "./dist/api.d.ts",
       "import": "./dist/api.js"
+    },
+    "./logo": {
+      "types": "./dist/logo.d.ts",
+      "import": "./dist/logo.js"
     }
   },
   "files": [
@@ -72,7 +77,9 @@
     "admin.html",
     "Dockerfile",
     "docker-compose.yml",
-    "docs/COMMERCIAL.md"
+    "docs/COMMERCIAL.md",
+    "docs/LOGO.md",
+    "docs/logo-candidates"
   ],
   "keywords": [
     "genetic-algorithm",
@@ -91,7 +98,10 @@
     "production-scheduling",
     "rest-api",
     "openapi",
-    "dashboard"
+    "dashboard",
+    "logo-generator",
+    "evolutionary-design",
+    "svg"
   ],
   "repository": {
     "type": "git",

@@ -2,6 +2,7 @@ import { GeneticAlgorithm, defaultConfig, type GaConfig, type RunExport } from "
 import { PRESENTATION_STEPS } from "./presentation.js";
 import { Nsga2 } from "./pareto.js";
 import { runRace, type RaceResult } from "./race.js";
+import { logoProblem, logoSvg, logoFitnessParts, type LogoGenome } from "./logo.js";
 import {
   creatureProblem, tspProblem, textProblem, knapsackProblem, rastriginProblem,
   imageProblem, neuroProblem, carProblem, simulateLap, CITIES, TARGET, routeLength, ITEMS,
@@ -10,13 +11,13 @@ import {
 } from "./problems.js";
 
 type Lang = "fa" | "en";
-type Mode = "creatures" | "tsp" | "text" | "knapsack" | "landscape" | "image" | "neuro" | "race" | "pareto" | "cars";
-const MODES: Mode[] = ["creatures", "tsp", "text", "knapsack", "landscape", "image", "neuro", "race", "pareto", "cars"];
+type Mode = "creatures" | "tsp" | "text" | "knapsack" | "landscape" | "image" | "neuro" | "race" | "pareto" | "cars" | "logo";
+const MODES: Mode[] = ["creatures", "tsp", "text", "knapsack", "landscape", "image", "neuro", "race", "pareto", "cars", "logo"];
 
 const T = {
   fa: { title: "آزمایشگاه الگوریتم تکاملی", sub: "نسخهٔ ۵ — هشت دنیای تکاملی + سکوی شرکتی: داشبورد، قیمت‌گذاری، انبار، تولید، اکسل و API",
     creatures: "مسابقهٔ موجودات", tsp: "مسیر شهرهای ایران", text: "تکامل متن", knapsack: "کوله‌پشتی",
-    landscape: "چشم‌انداز راسترین", image: "تکامل تصویر", neuro: "نوروتکامل", race: "مسابقهٔ الگوریتم‌ها", pareto: "چندهدفه پارتو", cars: "ماشین‌های مسابقه‌ای", business: "💼 بهینه‌سازی کسب‌وکار",
+    landscape: "چشم‌انداز راسترین", image: "تکامل تصویر", neuro: "نوروتکامل", race: "مسابقهٔ الگوریتم‌ها", pareto: "چندهدفه پارتو", cars: "ماشین‌های مسابقه‌ای", logo: "🎓 تکامل لوگو", business: "💼 بهینه‌سازی کسب‌وکار",
     gen: "نسل", best: "بهترین برازندگی", avg: "میانگین", diversity: "تنوع", pop: "جمعیت",
     mut: "نرخ جهش", cross: "نرخ ترکیب", sel: "انتخاب", tournament: "مسابقه‌ای", roulette: "چرخ رولت",
     pause: "توقف", play: "ادامه", step: "یک نسل", reset: "از اول", speed: "سرعت", stamina: "استقامت",
@@ -26,10 +27,10 @@ const T = {
     compare: "مقایسهٔ دو تنظیم", share: "اشتراک بذر", exportRun: "خروجی اجرا", importRun: "ورودی اجرا",
     seed: "بذر", hall: "تالار افتخار", keys: "میانبرها:", weight: "وزن", value: "ارزش",
     capacity: "ظرفیت", eaten: "غذای خورده", live: "زنده", replay: "بازپخش نسل",
-    compareLabel: "تنظیم دوم (جهش ×۲٫۵)", copied: "لینک کپی شد ✓", racerGa: "الگوریتم ژنتیک", racerGreedy: "حریصانه + جستجوی محلی", racerRandom: "جستجوی تصادفی", racerAnnealing: "شبیه‌سازی تبرید", evaluations: "ارزیابی", winner: "برنده", raceNote: "هر چهار روش روی همان کوله‌پشتی با بودجهٔ برابر ۱۲۰۰۰ ارزیابی و بذر یکسان", volume: "حجم", paretoFront: "جبههٔ پارتو", hypervolume: "ابر‌حجم", paretoNote: "بیشینه‌کردن ارزش و کمینه‌کردن وزن و حجم هم‌زمان با NSGA-II؛ نقطه‌های بزرگ روی جبههٔ پارتو هستند و رنگ یعنی حجم", lap: "زمان دور", power: "قدرت موتور", grip: "چسبندگی", aero: "آیرودینامیک", carWeight: "وزن بدنه", gearing: "ضریب دنده", topSpeed: "سرعت نهایی", present: "▶ حالت ارائه", prev: "قبلی", next: "بعدی", exitPresent: "خروج از ارائه", stepOf: "گام" },
+    compareLabel: "تنظیم دوم (جهش ×۲٫۵)", copied: "لینک کپی شد ✓", racerGa: "الگوریتم ژنتیک", racerGreedy: "حریصانه + جستجوی محلی", racerRandom: "جستجوی تصادفی", racerAnnealing: "شبیه‌سازی تبرید", evaluations: "ارزیابی", winner: "برنده", raceNote: "هر چهار روش روی همان کوله‌پشتی با بودجهٔ برابر ۱۲۰۰۰ ارزیابی و بذر یکسان", volume: "حجم", paretoFront: "جبههٔ پارتو", hypervolume: "ابر‌حجم", paretoNote: "بیشینه‌کردن ارزش و کمینه‌کردن وزن و حجم هم‌زمان با NSGA-II؛ نقطه‌های بزرگ روی جبههٔ پارتو هستند و رنگ یعنی حجم", lap: "زمان دور", power: "قدرت موتور", grip: "چسبندگی", aero: "آیرودینامیک", carWeight: "وزن بدنه", gearing: "ضریب دنده", topSpeed: "سرعت نهایی", present: "▶ حالت ارائه", prev: "قبلی", next: "بعدی", exitPresent: "خروج از ارائه", stepOf: "گام", logoEvolve: "تکامل ۵۰ نسل", logoSvg: "خروجی SVG بهترین", logoPng: "خروجی PNG بهترین", logoNote: "ژنوم لوگو: کتاب باز + مسیر پله‌ای + کلاه فارغ‌التحصیلی + گوشی پزشکی، فقط سرمه‌ای/فیروزه‌ای/آبی/طلایی؛ بدون متن، سپر و ضربان. برازندگی: سادگی، خوانایی در اندازهٔ کوچک، تعادل، برند و هماهنگی رنگ" },
   en: { title: "Evolutionary Algorithm Lab", sub: "v5 — eight evolving worlds + company platform: dashboard, pricing, warehouse, scheduling, Excel & API",
     creatures: "Creature race", tsp: "Iranian cities route", text: "Text evolution", knapsack: "Knapsack",
-    landscape: "Rastrigin landscape", image: "Image evolution", neuro: "Neuroevolution", race: "Algorithm race", pareto: "Pareto multi-objective", cars: "Racing cars", business: "💼 Business optimisation",
+    landscape: "Rastrigin landscape", image: "Image evolution", neuro: "Neuroevolution", race: "Algorithm race", pareto: "Pareto multi-objective", cars: "Racing cars", logo: "🎓 Logo evolution", business: "💼 Business optimisation",
     gen: "Generation", best: "Best fitness", avg: "Average", diversity: "Diversity", pop: "Population",
     mut: "Mutation rate", cross: "Crossover rate", sel: "Selection", tournament: "Tournament", roulette: "Roulette",
     pause: "Pause", play: "Play", step: "Step", reset: "Reset", speed: "Speed", stamina: "Stamina",
@@ -39,7 +40,7 @@ const T = {
     compare: "Compare two configs", share: "Share seed", exportRun: "Export run", importRun: "Import run",
     seed: "Seed", hall: "Hall of fame", keys: "Keys:", weight: "Weight", value: "Value",
     capacity: "Capacity", eaten: "Food eaten", live: "live", replay: "replaying generation",
-    compareLabel: "Config B (mutation ×2.5)", copied: "Link copied ✓", racerGa: "Genetic algorithm", racerGreedy: "Greedy + local search", racerRandom: "Random search", racerAnnealing: "Simulated annealing", evaluations: "evaluations", winner: "Winner", raceNote: "All four methods on the same knapsack, equal 12,000-evaluation budget, same seed", volume: "Volume", paretoFront: "Pareto front", hypervolume: "Hypervolume", paretoNote: "Maximise value, minimise weight and volume at once with NSGA-II; big dots are the Pareto front, colour = volume", lap: "Lap time", power: "Engine power", grip: "Grip", aero: "Aero", carWeight: "Body weight", gearing: "Gearing", topSpeed: "Top speed", present: "▶ Presentation mode", prev: "Prev", next: "Next", exitPresent: "Exit presentation", stepOf: "Step" },
+    compareLabel: "Config B (mutation ×2.5)", copied: "Link copied ✓", racerGa: "Genetic algorithm", racerGreedy: "Greedy + local search", racerRandom: "Random search", racerAnnealing: "Simulated annealing", evaluations: "evaluations", winner: "Winner", raceNote: "All four methods on the same knapsack, equal 12,000-evaluation budget, same seed", volume: "Volume", paretoFront: "Pareto front", hypervolume: "Hypervolume", paretoNote: "Maximise value, minimise weight and volume at once with NSGA-II; big dots are the Pareto front, colour = volume", lap: "Lap time", power: "Engine power", grip: "Grip", aero: "Aero", carWeight: "Body weight", gearing: "Gearing", topSpeed: "Top speed", present: "▶ Presentation mode", prev: "Prev", next: "Next", exitPresent: "Exit presentation", stepOf: "Step", logoEvolve: "Evolve 50 generations", logoSvg: "Export best SVG", logoPng: "Export best PNG", logoNote: "Logo genome: open book + stepped path + graduation cap + stethoscope, navy/teal/sky/gold only; no text, shield or heartbeat. Fitness: simplicity, small-size readability, balance, brand and colour harmony" },
 } as const;
 
 const params = new URLSearchParams(location.search);
@@ -73,6 +74,7 @@ const PROBLEMS: Record<Mode, { problem: never; pop: number; mut: number }> = {
   race: { problem: knapsackProblem as never, pop: 100, mut: 0.04 },
   pareto: { problem: knapsackProblem as never, pop: 120, mut: 0.04 },
   cars: { problem: carProblem as never, pop: 100, mut: 0.08 },
+  logo: { problem: logoProblem as never, pop: 140, mut: 0.16 },
 };
 function makeGa(m: Mode, cfg: GaConfig): AnyGa {
   const p = PROBLEMS[m];
@@ -96,6 +98,7 @@ const active = (): AnyGa => gas[mode];
 const shadow = (): AnyGa => shadows[mode];
 
 const $ = (id: string) => document.getElementById(id)!;
+const logoImageCache = new Map<string, HTMLImageElement>();
 const stage = $("stage") as HTMLCanvasElement;
 const chart = $("chart") as HTMLCanvasElement;
 
@@ -353,6 +356,37 @@ function drawStage(): void {
     const champ = genome as Car;
     const sim = simulateLap(champ);
     $("detail").innerHTML = `<b>${t.champion}</b> — ${t.lap} <b>${sim.lapTime.toFixed(2)}s</b> · ${t.topSpeed} ${sim.topSpeed.toFixed(0)} · ${t.power} ${(champ.power * 100) | 0}٪ · ${t.grip} ${(champ.grip * 100) | 0}٪ · ${t.aero} ${(champ.aero * 100) | 0}٪ · ${t.carWeight} ${(champ.weight * 100) | 0}٪ · ${t.gearing} ${(champ.gearing * 100) | 0}٪`;
+  } else if (mode === "logo") {
+    const champ = genome as LogoGenome;
+    const parts = logoFitnessParts(champ);
+    const drawLogo = (g: LogoGenome, x: number, y: number, size: number) => {
+      const key = JSON.stringify(g);
+      let img = logoImageCache.get(key);
+      if (!img) {
+        img = new Image();
+        img.src = "data:image/svg+xml;charset=utf-8," + encodeURIComponent(logoSvg(g));
+        logoImageCache.set(key, img);
+        if (logoImageCache.size > 80) logoImageCache.clear();
+      }
+      if (img.complete) ctx.drawImage(img, x, y, size, size);
+    };
+    ctx.fillStyle = "#ffffff"; ctx.strokeStyle = "#18273a"; ctx.lineWidth = 2;
+    ctx.beginPath(); ctx.roundRect(28, 28, 424, 424, 18); ctx.fill(); ctx.stroke();
+    drawLogo(champ, 40, 40, 400);
+    const top = [...gas.logo.population].sort((a, b) => b.fitness - a.fitness).slice(0, 6);
+    top.forEach((ind, i) => {
+      const x = 486 + (i % 3) * 142, y = 36 + Math.floor(i / 3) * 214;
+      ctx.fillStyle = "#ffffff"; ctx.strokeStyle = "#cbbd97";
+      ctx.beginPath(); ctx.roundRect(x, y, 132, 196, 12); ctx.fill(); ctx.stroke();
+      drawLogo(ind.genome as LogoGenome, x + 6, y + 6, 120);
+      ctx.fillStyle = "#18273a"; ctx.font = "bold 15px system-ui"; ctx.textAlign = "center";
+      ctx.fillText(`#${i + 1} · ${ind.fitness.toFixed(3)}`, x + 66, y + 158);
+      ctx.font = "12px system-ui";
+      ctx.fillText(`${t.gen} ${gas.logo.generation}`, x + 66, y + 178);
+      ctx.textAlign = "start";
+    });
+    $("detail").innerHTML = `<b>${t.logoNote}</b><br>` +
+      `${t.best}: <b>${parts.total.toFixed(3)}</b> · simplicity ${parts.simplicity.toFixed(2)} · readability ${parts.readability.toFixed(2)} · balance ${parts.balance.toFixed(2)} · brand ${parts.brand.toFixed(2)} · harmony ${parts.harmony.toFixed(2)}`;
   } else {
     const sim = simulateNeuro(genome as number[]);
     ctx.strokeStyle = "#e5d9bd"; ctx.lineWidth = 2;
@@ -419,6 +453,14 @@ function syncStats(): void {
   $("scrubVal").textContent = scrubbing
     ? `${t.replay} ${ga.snapshots[Number(scrub.value)]?.generation ?? 0}`
     : t.live;
+  $("logoPanel").hidden = mode !== "logo";
+  if (mode === "logo") {
+    const top = [...ga.population].sort((a, b) => b.fitness - a.fitness).slice(0, 6);
+    $("logoCandidates").innerHTML = top.map((ind, i) =>
+      `<figure style="margin:0;text-align:center;background:#fff;border:1px solid #cbbd97;border-radius:12px;padding:6px">` +
+      `<img alt="Evolved logo candidate ${i + 1}" style="width:100%;height:auto" src="data:image/svg+xml;charset=utf-8,${encodeURIComponent(logoSvg(ind.genome as LogoGenome))}">` +
+      `<figcaption><b>#${i + 1}</b> · ${ind.fitness.toFixed(3)}</figcaption></figure>`).join("");
+  }
   $("hall").innerHTML = ga.hallOfFame.slice(0, 5)
     .map((h) => `<li>${t.gen} ${h.generation} — ${h.fitness.toFixed(3)}</li>`).join("");
 }
@@ -524,6 +566,32 @@ $("seed").addEventListener("change", (e) => {
   resetAll();
 });
 
+$("logoEvolveBtn").addEventListener("click", () => {
+  for (let i = 0; i < 50; i++) { gas.logo.step(); if (comparing) shadows.logo.step(); }
+});
+$("logoSvgBtn").addEventListener("click", () => {
+  const blob = new Blob([logoSvg(gas.logo.best.genome as LogoGenome)], { type: "image/svg+xml" });
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(blob);
+  a.download = `evolved-logo-gen${gas.logo.generation}.svg`;
+  a.click(); URL.revokeObjectURL(a.href);
+});
+$("logoPngBtn").addEventListener("click", () => {
+  const img = new Image();
+  img.onload = () => {
+    const c = document.createElement("canvas"); c.width = 1024; c.height = 1024;
+    c.getContext("2d")!.drawImage(img, 0, 0, 1024, 1024);
+    c.toBlob((blob) => {
+      if (!blob) return;
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(blob);
+      a.download = `evolved-logo-gen${gas.logo.generation}.png`;
+      a.click(); URL.revokeObjectURL(a.href);
+    }, "image/png");
+  };
+  img.src = "data:image/svg+xml;charset=utf-8," +
+    encodeURIComponent(logoSvg(gas.logo.best.genome as LogoGenome));
+});
 $("shareBtn").addEventListener("click", async () => {
   const p = new URLSearchParams({
     mode, lang, seed: String(config.seed), pop: String(config.populationSize),

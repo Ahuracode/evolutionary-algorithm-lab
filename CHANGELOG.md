@@ -1,5 +1,12 @@
 # Changelog
 
+## v6.1.0 — Logo Evolution world
+- Parametric logo genome (book, stepped path, graduation cap, stethoscope;
+  navy/teal/sky/gold; no text/shield/heartbeat) evolved by the seeded GA
+- Fitness: simplicity, small-size readability, balance, brand, colour harmony
+- Demo world with candidate grid, hall of fame, SVG/PNG export of the best
+- Seeded top-6 candidates in docs/logo-candidates (seed 42: 0.651 -> 0.981)
+
 ## v6.0.0 — EvoOpt commercial platform
 - Real auth (scrypt, sessions/JWT, CSRF), orgs/tenants, server-side roles,
   hashed API keys, persisted audit log

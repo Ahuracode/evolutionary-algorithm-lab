@@ -75,6 +75,7 @@ kbd{background:#18273a;color:#fff;border-radius:5px;padding:1px 6px;font-size:12
   <button data-mode="race" data-i18n="race"></button>
   <button data-mode="pareto" data-i18n="pareto"></button>
   <button data-mode="cars" data-i18n="cars"></button>
+  <button data-mode="logo" data-i18n="logo"></button>
   <button id="bizNav" data-i18n="business"></button>
   <button id="coNav">🏢</button>
 </nav>
@@ -84,6 +85,14 @@ kbd{background:#18273a;color:#fff;border-radius:5px;padding:1px 6px;font-size:12
     <div id="stats"></div>
     <div id="compareStats"></div>
     <div id="detail"></div>
+    <div id="logoPanel" hidden>
+      <div class="row">
+        <button id="logoEvolveBtn" data-i18n="logoEvolve"></button>
+        <button id="logoSvgBtn" data-i18n="logoSvg"></button>
+        <button id="logoPngBtn" data-i18n="logoPng"></button>
+      </div>
+      <div id="logoCandidates" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(110px,1fr));gap:10px;margin-top:10px"></div>
+    </div>
     <label><span data-i18n="scrub"></span><span id="scrubVal">●</span></label>
     <input id="scrub" type="range" min="0" max="0" value="0">
   </section>
@@ -199,7 +208,7 @@ kbd{background:#18273a;color:#fff;border-radius:5px;padding:1px 6px;font-size:12
 </section>
 <footer>
   🧬 <a href="https://github.com/Ahuracode/evolutionary-algorithm-lab">github.com/Ahuracode/evolutionary-algorithm-lab</a>
-  · v5.0.0 · TypeScript · <span data-i18n="keys"></span>
+  · v6.1.0 · TypeScript · <span data-i18n="keys"></span>
   <kbd>Space</kbd> <kbd>N</kbd> <kbd>R</kbd> <kbd>L</kbd> <kbd>1</kbd>–<kbd>9</kbd> <kbd>0</kbd>
 </footer>
 <script type="module" src="dist/main.js"></script>

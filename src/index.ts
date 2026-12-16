@@ -1,5 +1,5 @@
 /**
- * evolutionary-algorithm-lab — public library entry point (v5).
+ * evolutionary-algorithm-lab — public library entry point (v6.1).
  * Generic seeded GA engine + NSGA-II + algorithm race + problem suite.
  * The browser demo (main.ts) is intentionally not exported.
  */
@@ -41,6 +41,10 @@ export {
   type Employee, type Stop, type Channel, type Product, type FleetConfig,
   type ScheduleResult, type DeliveryResult, type MarketingResult, type ProductionResult,
 } from "./business.js";
-export const VERSION = "5.0.0";
+export const VERSION = "6.1.0";
 export * from "./company.js";
 export * from "./api.js";
+export {
+  logoProblem, logoSvg, logoFitness, logoFitnessParts, evolveLogos, LOGO_GENES,
+  type LogoGenome, type LogoFitnessParts, type LogoCandidate, type LogoEvolutionResult,
+} from "./logo.js";
