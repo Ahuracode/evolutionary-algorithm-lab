@@ -101,3 +101,19 @@ test("hall of fame and snapshots are recorded", () => {
   assert.equal(ga.snapshots.length, 51);
   assert.ok(ga.history.every((h) => h.diversity >= 0));
 });
+
+import { runRace } from "../dist/race.js";
+test("algorithm race: equal budget, GA beats random, all feasible", () => {
+  const r = runRace(42, 12000);
+  assert.equal(r.racers.length, 4);
+  for (const racer of r.racers) {
+    assert.ok(racer.weight <= KNAPSACK_CAPACITY, `${racer.kind} weight ${racer.weight}`);
+    assert.ok(racer.series.length >= 2);
+    assert.ok(racer.value > 120, `${racer.kind} value ${racer.value}`);
+  }
+  const ga = r.racers.find((x) => x.kind === "ga");
+  const random = r.racers.find((x) => x.kind === "random");
+  assert.ok(ga.value > random.value, `GA ${ga.value} vs random ${random.value}`);
+  assert.ok(["ga", "greedy", "annealing"].includes(r.winner));
+  assert.deepEqual(runRace(42, 12000).racers.map((x) => x.value), r.racers.map((x) => x.value));
+});

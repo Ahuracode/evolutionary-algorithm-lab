@@ -1,4 +1,5 @@
 import { GeneticAlgorithm, defaultConfig, type GaConfig, type RunExport } from "./ga.js";
+import { runRace, type RaceResult } from "./race.js";
 import {
   creatureProblem, tspProblem, textProblem, knapsackProblem, rastriginProblem,
   imageProblem, neuroProblem, CITIES, TARGET, routeLength, ITEMS,
@@ -7,13 +8,13 @@ import {
 } from "./problems.js";
 
 type Lang = "fa" | "en";
-type Mode = "creatures" | "tsp" | "text" | "knapsack" | "landscape" | "image" | "neuro";
-const MODES: Mode[] = ["creatures", "tsp", "text", "knapsack", "landscape", "image", "neuro"];
+type Mode = "creatures" | "tsp" | "text" | "knapsack" | "landscape" | "image" | "neuro" | "race";
+const MODES: Mode[] = ["creatures", "tsp", "text", "knapsack", "landscape", "image", "neuro", "race"];
 
 const T = {
   fa: { title: "آزمایشگاه الگوریتم تکاملی", sub: "نسخهٔ ۲ — هفت دنیای تکاملی، مدل جزیره‌ای و جهش تطبیقی، زنده در مرورگر",
     creatures: "مسابقهٔ موجودات", tsp: "مسیر شهرهای ایران", text: "تکامل متن", knapsack: "کوله‌پشتی",
-    landscape: "چشم‌انداز راسترین", image: "تکامل تصویر", neuro: "نوروتکامل",
+    landscape: "چشم‌انداز راسترین", image: "تکامل تصویر", neuro: "نوروتکامل", race: "مسابقهٔ الگوریتم‌ها",
     gen: "نسل", best: "بهترین برازندگی", avg: "میانگین", diversity: "تنوع", pop: "جمعیت",
     mut: "نرخ جهش", cross: "نرخ ترکیب", sel: "انتخاب", tournament: "مسابقه‌ای", roulette: "چرخ رولت",
     pause: "توقف", play: "ادامه", step: "یک نسل", reset: "از اول", speed: "سرعت", stamina: "استقامت",
@@ -23,10 +24,10 @@ const T = {
     compare: "مقایسهٔ دو تنظیم", share: "اشتراک بذر", exportRun: "خروجی اجرا", importRun: "ورودی اجرا",
     seed: "بذر", hall: "تالار افتخار", keys: "میانبرها:", weight: "وزن", value: "ارزش",
     capacity: "ظرفیت", eaten: "غذای خورده", live: "زنده", replay: "بازپخش نسل",
-    compareLabel: "تنظیم دوم (جهش ×۲٫۵)", copied: "لینک کپی شد ✓" },
+    compareLabel: "تنظیم دوم (جهش ×۲٫۵)", copied: "لینک کپی شد ✓", racerGa: "الگوریتم ژنتیک", racerGreedy: "حریصانه + جستجوی محلی", racerRandom: "جستجوی تصادفی", racerAnnealing: "شبیه‌سازی تبرید", evaluations: "ارزیابی", winner: "برنده", raceNote: "هر چهار روش روی همان کوله‌پشتی با بودجهٔ برابر ۱۲۰۰۰ ارزیابی و بذر یکسان" },
   en: { title: "Evolutionary Algorithm Lab", sub: "v2 — seven evolving worlds, island model & adaptive mutation, live in your browser",
     creatures: "Creature race", tsp: "Iranian cities route", text: "Text evolution", knapsack: "Knapsack",
-    landscape: "Rastrigin landscape", image: "Image evolution", neuro: "Neuroevolution",
+    landscape: "Rastrigin landscape", image: "Image evolution", neuro: "Neuroevolution", race: "Algorithm race",
     gen: "Generation", best: "Best fitness", avg: "Average", diversity: "Diversity", pop: "Population",
     mut: "Mutation rate", cross: "Crossover rate", sel: "Selection", tournament: "Tournament", roulette: "Roulette",
     pause: "Pause", play: "Play", step: "Step", reset: "Reset", speed: "Speed", stamina: "Stamina",
@@ -36,7 +37,7 @@ const T = {
     compare: "Compare two configs", share: "Share seed", exportRun: "Export run", importRun: "Import run",
     seed: "Seed", hall: "Hall of fame", keys: "Keys:", weight: "Weight", value: "Value",
     capacity: "Capacity", eaten: "Food eaten", live: "live", replay: "replaying generation",
-    compareLabel: "Config B (mutation ×2.5)", copied: "Link copied ✓" },
+    compareLabel: "Config B (mutation ×2.5)", copied: "Link copied ✓", racerGa: "Genetic algorithm", racerGreedy: "Greedy + local search", racerRandom: "Random search", racerAnnealing: "Simulated annealing", evaluations: "evaluations", winner: "Winner", raceNote: "All four methods on the same knapsack, equal 12,000-evaluation budget, same seed" },
 } as const;
 
 const params = new URLSearchParams(location.search);
@@ -67,6 +68,7 @@ const PROBLEMS: Record<Mode, { problem: never; pop: number; mut: number }> = {
   landscape: { problem: rastriginProblem as never, pop: 140, mut: 0.12 },
   image: { problem: imageProblem as never, pop: 90, mut: 0.1 },
   neuro: { problem: neuroProblem as never, pop: 110, mut: 0.08 },
+  race: { problem: knapsackProblem as never, pop: 100, mut: 0.04 },
 };
 function makeGa(m: Mode, cfg: GaConfig): AnyGa {
   const p = PROBLEMS[m];
@@ -82,6 +84,9 @@ for (const m of MODES) {
   gas[m] = makeGa(m, config);
   shadows[m] = makeGa(m, { ...config, mutationRate: Math.min(0.5, config.mutationRate * 2.5 + 0.05) });
 }
+let raceCache: RaceResult | null = null;
+let raceSeed = -1;
+function race(): RaceResult { if (!raceCache || raceSeed !== config.seed) { raceCache = runRace(config.seed); raceSeed = config.seed; } return raceCache; }
 const active = (): AnyGa => gas[mode];
 const shadow = (): AnyGa => shadows[mode];
 
@@ -248,6 +253,36 @@ function drawStage(): void {
     ctx.fillText(t.champion, W / 2 + 10 + half / 2, 28);
     ctx.textAlign = "start";
     $("detail").innerHTML = `<b>${t.best}:</b> ${(gas.image.best.fitness * 100).toFixed(1)}٪`;
+  } else if (mode === "race") {
+    const result = race();
+    const colors: Record<string, string> = { ga: "#0e7c86", greedy: "#d97706", random: "#94a3b8", annealing: "#7c3aed" };
+    const labels: Record<string, string> = { ga: t.racerGa, greedy: t.racerGreedy, random: t.racerRandom, annealing: t.racerAnnealing };
+    const maxV = Math.max(...result.racers.map((r) => r.value)) * 1.08;
+    const x0 = 70, x1 = W - 30, y0 = 46, y1 = H - 64;
+    ctx.strokeStyle = "#cbbd97"; ctx.lineWidth = 2;
+    ctx.beginPath(); ctx.moveTo(x0, y0); ctx.lineTo(x0, y1); ctx.lineTo(x1, y1); ctx.stroke();
+    ctx.fillStyle = "#5b6b7f"; ctx.font = "13px system-ui";
+    ctx.fillText(`${t.evaluations} → ${result.budget}`, x1 - 150, H - 34);
+    ctx.fillText(t.value, 18, y0 - 14);
+    for (const r of result.racers) {
+      ctx.strokeStyle = colors[r.kind]; ctx.lineWidth = r.kind === result.winner ? 4.5 : 3;
+      ctx.beginPath();
+      r.series.forEach((pt, i) => {
+        const x = x0 + (pt.evaluations / result.budget) * (x1 - x0);
+        const y = y1 - (Math.max(0, pt.best) / maxV) * (y1 - y0);
+        i ? ctx.lineTo(x, y) : ctx.moveTo(x, y);
+      });
+      ctx.stroke();
+    }
+    result.racers.forEach((r, i) => {
+      ctx.fillStyle = colors[r.kind];
+      ctx.fillRect(84, 58 + i * 26, 22, 8);
+      ctx.fillStyle = "#18273a"; ctx.font = "bold 15px system-ui";
+      ctx.fillText(`${labels[r.kind]} — ${r.value}${r.kind === result.winner ? " 🏆" : ""}`, 114, 68 + i * 26);
+    });
+    $("detail").innerHTML = `<b>${t.raceNote}</b><br>` + result.racers.map((r) =>
+      `${labels[r.kind]}: <b>${t.value} ${r.value}</b> · ${t.weight} ${r.weight}/${KNAPSACK_CAPACITY} · ${r.evaluations} ${t.evaluations}`).join("<br>")
+      + `<br>🏆 <b>${t.winner}: ${labels[result.winner]}</b>`;
   } else {
     const sim = simulateNeuro(genome as number[]);
     ctx.strokeStyle = "#e5d9bd"; ctx.lineWidth = 2;
@@ -420,7 +455,7 @@ document.addEventListener("keydown", (e) => {
   else if (e.key === "n" || e.key === "N") { active().step(); if (comparing) shadow().step(); }
   else if (e.key === "r" || e.key === "R") resetAll();
   else if (e.key === "l" || e.key === "L") $("langBtn").click();
-  else if (/^[1-7]$/.test(e.key)) setMode(MODES[Number(e.key) - 1]);
+  else if (/^[1-8]$/.test(e.key)) setMode(MODES[Number(e.key) - 1]);
 });
 
 ($("pop") as HTMLInputElement).value = String(config.populationSize);
