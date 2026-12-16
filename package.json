@@ -1,17 +1,68 @@
 {
   "name": "evolutionary-algorithm-lab",
-  "version": "2.0.0",
-  "description": "Interactive bilingual (FA/EN) genetic algorithm lab v2: 7 worlds incl. knapsack, Rastrigin, image evolution, neuroevolution; island model, adaptive mutation.",
+  "version": "3.0.0",
+  "description": "Generic seeded genetic-algorithm engine (TypeScript) + NSGA-II, algorithm race and 8 problem worlds; bilingual interactive lab.",
   "type": "module",
   "scripts": {
     "build": "tsc -p tsconfig.json",
     "test": "npm run build && node --test tests/ga.test.mjs",
     "start": "npm run build && npx --yes serve . -l 4173",
     "benchmark": "npm run build && node scripts/benchmark.mjs",
-    "benchmark:write": "npm run build && node scripts/benchmark.mjs --write"
+    "benchmark:write": "npm run build && node scripts/benchmark.mjs --write",
+    "prepack": "npm run build",
+    "pack:check": "npm pack --dry-run"
   },
   "devDependencies": {
     "typescript": "^5.7.0"
   },
-  "license": "MIT"
+  "license": "MIT",
+  "main": "dist/index.js",
+  "types": "dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
+    },
+    "./ga": {
+      "types": "./dist/ga.d.ts",
+      "import": "./dist/ga.js"
+    },
+    "./problems": {
+      "types": "./dist/problems.d.ts",
+      "import": "./dist/problems.js"
+    },
+    "./race": {
+      "types": "./dist/race.d.ts",
+      "import": "./dist/race.js"
+    },
+    "./pareto": {
+      "types": "./dist/pareto.d.ts",
+      "import": "./dist/pareto.js"
+    }
+  },
+  "files": [
+    "dist",
+    "README.md",
+    "LICENSE",
+    "docs/API.md",
+    "docs/BENCHMARKS.md"
+  ],
+  "keywords": [
+    "genetic-algorithm",
+    "evolutionary-algorithm",
+    "nsga-ii",
+    "pareto",
+    "optimization",
+    "typescript"
+  ],
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/Ahuracode/evolutionary-algorithm-lab.git"
+  },
+  "homepage": "https://ahuracode.github.io/evolutionary-algorithm-lab/",
+  "bugs": "https://github.com/Ahuracode/evolutionary-algorithm-lab/issues",
+  "engines": {
+    "node": ">=18"
+  },
+  "sideEffects": false
 }

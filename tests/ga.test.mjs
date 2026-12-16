@@ -166,3 +166,16 @@ test("presentation mode steps are complete and bilingual", () => {
     assert.ok(step.seconds >= 5);
   }
 });
+
+import * as lib from "../dist/index.js";
+test("library entry point exports engine, race, NSGA-II and problems", () => {
+  assert.equal(lib.VERSION, "3.0.0");
+  for (const name of ["GeneticAlgorithm", "defaultConfig", "Rng", "runRace", "Nsga2",
+    "creatureProblem", "tspProblem", "knapsackProblem", "carProblem", "neuroProblem",
+    "PRESENTATION_STEPS"]) {
+    assert.ok(lib[name] !== undefined, name);
+  }
+  const ga = new lib.GeneticAlgorithm(lib.carProblem, { ...lib.defaultConfig, seed: 5 });
+  ga.step();
+  assert.ok(Number.isFinite(ga.best.fitness));
+});
