@@ -1,28 +1,89 @@
-import { GeneticAlgorithm, defaultConfig, type GaConfig } from "./ga.js";
-import { creatureProblem, tspProblem, textProblem, CITIES, TARGET, routeLength, type Creature } from "./problems.js";
+import { GeneticAlgorithm, defaultConfig, type GaConfig, type RunExport } from "./ga.js";
+import {
+  creatureProblem, tspProblem, textProblem, knapsackProblem, rastriginProblem,
+  imageProblem, neuroProblem, CITIES, TARGET, routeLength, ITEMS,
+  KNAPSACK_CAPACITY, knapsackTotals, landscapeValue, targetHue, simulateNeuro,
+  type Creature, type Blob,
+} from "./problems.js";
 
 type Lang = "fa" | "en";
-type Mode = "creatures" | "tsp" | "text";
+type Mode = "creatures" | "tsp" | "text" | "knapsack" | "landscape" | "image" | "neuro";
+const MODES: Mode[] = ["creatures", "tsp", "text", "knapsack", "landscape", "image", "neuro"];
+
 const T = {
-  fa: { title: "آزمایشگاه الگوریتم تکاملی", sub: "انتخاب طبیعی، ترکیب و جهش — زنده در مرورگر", creatures: "مسابقهٔ موجودات", tsp: "مسیر شهرهای ایران", text: "تکامل متن",
-    gen: "نسل", best: "بهترین برازندگی", avg: "میانگین", pop: "جمعیت", mut: "نرخ جهش", cross: "نرخ ترکیب", sel: "انتخاب",
-    tournament: "مسابقه‌ای", roulette: "چرخ رولت", pause: "توقف", play: "ادامه", step: "یک نسل", reset: "از اول",
-    speed: "سرعت", stamina: "استقامت", agility: "چابکی", size: "اندازه", route: "طول مسیر", target: "هدف", champion: "قهرمان نسل" },
-  en: { title: "Evolutionary Algorithm Lab", sub: "Natural selection, crossover and mutation — live in your browser", creatures: "Creature race", tsp: "Iranian cities route", text: "Text evolution",
-    gen: "Generation", best: "Best fitness", avg: "Average", pop: "Population", mut: "Mutation rate", cross: "Crossover rate", sel: "Selection",
-    tournament: "Tournament", roulette: "Roulette", pause: "Pause", play: "Play", step: "Step", reset: "Reset",
-    speed: "Speed", stamina: "Stamina", agility: "Agility", size: "Size", route: "Route length", target: "Target", champion: "Generation champion" },
+  fa: { title: "آزمایشگاه الگوریتم تکاملی", sub: "نسخهٔ ۲ — هفت دنیای تکاملی، مدل جزیره‌ای و جهش تطبیقی، زنده در مرورگر",
+    creatures: "مسابقهٔ موجودات", tsp: "مسیر شهرهای ایران", text: "تکامل متن", knapsack: "کوله‌پشتی",
+    landscape: "چشم‌انداز راسترین", image: "تکامل تصویر", neuro: "نوروتکامل",
+    gen: "نسل", best: "بهترین برازندگی", avg: "میانگین", diversity: "تنوع", pop: "جمعیت",
+    mut: "نرخ جهش", cross: "نرخ ترکیب", sel: "انتخاب", tournament: "مسابقه‌ای", roulette: "چرخ رولت",
+    pause: "توقف", play: "ادامه", step: "یک نسل", reset: "از اول", speed: "سرعت", stamina: "استقامت",
+    agility: "چابکی", size: "اندازه", route: "طول مسیر", target: "هدف", champion: "قهرمان نسل",
+    scrub: "بازپخش تاریخچه", preset: "پیش‌تنظیم", presetBalanced: "متعادل", presetExplorer: "کاوشگر",
+    presetIslands: "جزیره‌ای (۴ جزیره)", presetAdaptive: "جهش تطبیقی", presetGreedy: "حریصانه",
+    compare: "مقایسهٔ دو تنظیم", share: "اشتراک بذر", exportRun: "خروجی اجرا", importRun: "ورودی اجرا",
+    seed: "بذر", hall: "تالار افتخار", keys: "میانبرها:", weight: "وزن", value: "ارزش",
+    capacity: "ظرفیت", eaten: "غذای خورده", live: "زنده", replay: "بازپخش نسل",
+    compareLabel: "تنظیم دوم (جهش ×۲٫۵)", copied: "لینک کپی شد ✓" },
+  en: { title: "Evolutionary Algorithm Lab", sub: "v2 — seven evolving worlds, island model & adaptive mutation, live in your browser",
+    creatures: "Creature race", tsp: "Iranian cities route", text: "Text evolution", knapsack: "Knapsack",
+    landscape: "Rastrigin landscape", image: "Image evolution", neuro: "Neuroevolution",
+    gen: "Generation", best: "Best fitness", avg: "Average", diversity: "Diversity", pop: "Population",
+    mut: "Mutation rate", cross: "Crossover rate", sel: "Selection", tournament: "Tournament", roulette: "Roulette",
+    pause: "Pause", play: "Play", step: "Step", reset: "Reset", speed: "Speed", stamina: "Stamina",
+    agility: "Agility", size: "Size", route: "Route length", target: "Target", champion: "Generation champion",
+    scrub: "History replay", preset: "Preset", presetBalanced: "Balanced", presetExplorer: "Explorer",
+    presetIslands: "Islands (×4)", presetAdaptive: "Adaptive mutation", presetGreedy: "Greedy",
+    compare: "Compare two configs", share: "Share seed", exportRun: "Export run", importRun: "Import run",
+    seed: "Seed", hall: "Hall of fame", keys: "Keys:", weight: "Weight", value: "Value",
+    capacity: "Capacity", eaten: "Food eaten", live: "live", replay: "replaying generation",
+    compareLabel: "Config B (mutation ×2.5)", copied: "Link copied ✓" },
 } as const;
 
-let lang: Lang = "fa";
-let mode: Mode = "creatures";
+const params = new URLSearchParams(location.search);
+let lang: Lang = params.get("lang") === "en" ? "en" : "fa";
+let mode: Mode = MODES.includes(params.get("mode") as Mode) ? (params.get("mode") as Mode) : "creatures";
 let running = true;
 let frame = 0;
-const config: GaConfig = { ...defaultConfig };
-let gaCreatures = new GeneticAlgorithm(creatureProblem, config);
-let gaTsp = new GeneticAlgorithm(tspProblem, { ...config, populationSize: 120, mutationRate: 0.05 });
-let gaText = new GeneticAlgorithm(textProblem, { ...config, populationSize: 200, mutationRate: 0.03 });
-const active = () => (mode === "creatures" ? gaCreatures : mode === "tsp" ? gaTsp : gaText);
+let comparing = false;
+let scrubbing = false;
+
+const config: GaConfig = {
+  ...defaultConfig,
+  seed: Number(params.get("seed")) || defaultConfig.seed,
+  populationSize: Number(params.get("pop")) || defaultConfig.populationSize,
+  mutationRate: Number(params.get("mut")) || defaultConfig.mutationRate,
+  crossoverRate: Number(params.get("cross")) || defaultConfig.crossoverRate,
+  islands: Number(params.get("islands")) || 1,
+  adaptiveMutation: params.get("adaptive") === "1",
+};
+
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
+type AnyGa = GeneticAlgorithm<any>;
+const PROBLEMS: Record<Mode, { problem: never; pop: number; mut: number }> = {
+  creatures: { problem: creatureProblem as never, pop: 80, mut: 0.08 },
+  tsp: { problem: tspProblem as never, pop: 120, mut: 0.05 },
+  text: { problem: textProblem as never, pop: 200, mut: 0.03 },
+  knapsack: { problem: knapsackProblem as never, pop: 120, mut: 0.04 },
+  landscape: { problem: rastriginProblem as never, pop: 140, mut: 0.12 },
+  image: { problem: imageProblem as never, pop: 90, mut: 0.1 },
+  neuro: { problem: neuroProblem as never, pop: 110, mut: 0.08 },
+};
+function makeGa(m: Mode, cfg: GaConfig): AnyGa {
+  const p = PROBLEMS[m];
+  return new GeneticAlgorithm(p.problem, {
+    ...cfg,
+    populationSize: Math.max(cfg.populationSize, p.pop),
+    mutationRate: cfg.mutationRate === defaultConfig.mutationRate ? p.mut : cfg.mutationRate,
+  });
+}
+const gas = {} as Record<Mode, AnyGa>;
+const shadows = {} as Record<Mode, AnyGa>;
+for (const m of MODES) {
+  gas[m] = makeGa(m, config);
+  shadows[m] = makeGa(m, { ...config, mutationRate: Math.min(0.5, config.mutationRate * 2.5 + 0.05) });
+}
+const active = (): AnyGa => gas[mode];
+const shadow = (): AnyGa => shadows[mode];
 
 const $ = (id: string) => document.getElementById(id)!;
 const stage = $("stage") as HTMLCanvasElement;
@@ -33,14 +94,30 @@ function applyLang(): void {
   document.documentElement.lang = lang;
   document.documentElement.dir = lang === "fa" ? "rtl" : "ltr";
   $("title").textContent = t.title; $("sub").textContent = t.sub;
-  document.querySelectorAll<HTMLElement>("[data-i18n]").forEach((el) => { el.textContent = t[el.dataset.i18n as keyof typeof t]; });
+  document.querySelectorAll<HTMLElement>("[data-i18n]").forEach((el) => {
+    el.textContent = t[el.dataset.i18n as keyof typeof t];
+  });
   $("playBtn").textContent = running ? t.pause : t.play;
+  $("compareBtn").classList.toggle("on", comparing);
+  document.querySelectorAll<HTMLButtonElement>("[data-mode]").forEach((b) =>
+    b.classList.toggle("on", b.dataset.mode === mode));
 }
 function resetAll(): void {
-  gaCreatures = new GeneticAlgorithm(creatureProblem, config);
-  gaTsp = new GeneticAlgorithm(tspProblem, { ...config, populationSize: Math.max(config.populationSize, 100), mutationRate: Math.min(config.mutationRate, 0.06) });
-  gaText = new GeneticAlgorithm(textProblem, { ...config, populationSize: Math.max(config.populationSize, 160), mutationRate: Math.min(config.mutationRate, 0.04) });
+  for (const m of MODES) {
+    gas[m] = makeGa(m, config);
+    shadows[m] = makeGa(m, { ...config, mutationRate: Math.min(0.5, config.mutationRate * 2.5 + 0.05) });
+  }
+  scrubbing = false;
 }
+function displayGenome(): unknown {
+  const ga = active();
+  if (scrubbing && ga.snapshots.length) {
+    const idx = Math.min(Number(($("scrub") as HTMLInputElement).value), ga.snapshots.length - 1);
+    return ga.snapshots[idx].genome;
+  }
+  return ga.best.genome;
+}
+
 function drawCreature(ctx: CanvasRenderingContext2D, c: Creature, x: number, y: number, s: number, legPhase: number): void {
   const col = `hsl(${c.hue} 70% 55%)`, dark = `hsl(${c.hue} 60% 35%)`;
   ctx.save(); ctx.translate(x, y); ctx.scale(s, s);
@@ -50,36 +127,39 @@ function drawCreature(ctx: CanvasRenderingContext2D, c: Creature, x: number, y: 
   }
   ctx.fillStyle = col; ctx.beginPath(); ctx.ellipse(0, 0, 26, 13, 0, 0, 7); ctx.fill();
   ctx.strokeStyle = col; ctx.lineWidth = 7;
-  ctx.beginPath(); ctx.moveTo(20, -6); ctx.lineTo(34, -26 - c.size * 14); ctx.stroke(); // neck
-  ctx.fillStyle = col; ctx.beginPath(); ctx.ellipse(40, -30 - c.size * 14, 11, 7, 0.4, 0, 7); ctx.fill(); // head
+  ctx.beginPath(); ctx.moveTo(20, -6); ctx.lineTo(34, -26 - c.size * 14); ctx.stroke();
+  ctx.fillStyle = col; ctx.beginPath(); ctx.ellipse(40, -30 - c.size * 14, 11, 7, 0.4, 0, 7); ctx.fill();
   ctx.strokeStyle = dark; ctx.lineWidth = 2.5;
   ctx.beginPath(); ctx.moveTo(34, -36 - c.size * 14); ctx.lineTo(32, -46 - c.size * 14); ctx.stroke();
-  ctx.beginPath(); ctx.moveTo(42, -37 - c.size * 14); ctx.lineTo(44, -47 - c.size * 14); ctx.stroke(); // ossicones
+  ctx.beginPath(); ctx.moveTo(42, -37 - c.size * 14); ctx.lineTo(44, -47 - c.size * 14); ctx.stroke();
   ctx.strokeStyle = col; ctx.lineWidth = 5;
-  ctx.beginPath(); ctx.moveTo(-25, -4); ctx.quadraticCurveTo(-40, 2, -38, 16); ctx.stroke(); // tail
+  ctx.beginPath(); ctx.moveTo(-25, -4); ctx.quadraticCurveTo(-40, 2, -38, 16); ctx.stroke();
   ctx.fillStyle = "#18273a"; ctx.beginPath(); ctx.arc(43, -32 - c.size * 14, 2, 0, 7); ctx.fill();
   ctx.restore();
 }
+
 function drawStage(): void {
   const ctx = stage.getContext("2d")!;
-  const W = stage.width, H = stage.height;
+  const W = stage.width, H = stage.height, t = T[lang];
   ctx.clearRect(0, 0, W, H);
   ctx.fillStyle = "#fdf8ec"; ctx.fillRect(0, 0, W, H);
+  const genome = displayGenome();
+
   if (mode === "creatures") {
-    const top = [...gaCreatures.population].sort((a, b) => b.fitness - a.fitness).slice(0, 8);
+    const top = [...gas.creatures.population].sort((a, b) => b.fitness - a.fitness).slice(0, 8);
     top.forEach((ind, i) => {
       const y = 52 + i * 52;
       ctx.strokeStyle = "#e5d9bd"; ctx.lineWidth = 2;
       ctx.beginPath(); ctx.moveTo(20, y + 26); ctx.lineTo(W - 20, y + 26); ctx.stroke();
-      const progress = ((frame * (0.4 + ind.genome.speed * 1.6) + i * 130) % (W - 140));
+      const progress = (frame * (0.4 + ind.genome.speed * 1.6) + i * 130) % (W - 140);
       drawCreature(ctx, ind.genome, 70 + progress, y, 0.65 + ind.genome.size * 0.55, frame * 0.35 + i);
       ctx.fillStyle = "#18273a"; ctx.font = "bold 15px system-ui";
       ctx.fillText(`#${i + 1}  ${ind.fitness.toFixed(3)}`, 24, y - 18);
     });
-    const champ = top[0].genome, t = T[lang];
+    const champ = genome as Creature;
     $("detail").innerHTML = `<b>${t.champion}</b> — ${t.speed} ${(champ.speed * 100) | 0}٪ · ${t.stamina} ${(champ.stamina * 100) | 0}٪ · ${t.agility} ${(champ.agility * 100) | 0}٪ · ${t.size} ${(champ.size * 100) | 0}٪`;
   } else if (mode === "tsp") {
-    const route = gaTsp.best.genome;
+    const route = genome as number[];
     const px = (c: { x: number; y: number }) => [60 + (c.x / 100) * (W - 120), 30 + (c.y / 100) * (H - 70)] as const;
     ctx.strokeStyle = "#0e7c86"; ctx.lineWidth = 3; ctx.beginPath();
     route.forEach((ci, i) => { const [x, y] = px(CITIES[ci]); i ? ctx.lineTo(x, y) : ctx.moveTo(x, y); });
@@ -90,66 +170,260 @@ function drawStage(): void {
       ctx.beginPath(); ctx.arc(x, y, 6, 0, 7); ctx.fill();
       ctx.font = "bold 14px system-ui"; ctx.fillText(lang === "fa" ? c.fa : c.en, x + 9, y + 4);
     });
-    $("detail").innerHTML = `<b>${T[lang].route}:</b> ${routeLength(route).toFixed(1)} · ${route.map((i) => (lang === "fa" ? CITIES[i].fa : CITIES[i].en)).join(" ← ")}`;
-  } else {
-    const best = gaText.best;
+    $("detail").innerHTML = `<b>${t.route}:</b> ${routeLength(route).toFixed(1)} · ${route.map((i) => (lang === "fa" ? CITIES[i].fa : CITIES[i].en)).join(" ← ")}`;
+  } else if (mode === "text") {
+    const best = genome as string;
     ctx.textAlign = "center";
     ctx.fillStyle = "#8a7a52"; ctx.font = "600 17px system-ui";
-    ctx.fillText(`${T[lang].target}: ${TARGET}`, W / 2, 90);
+    ctx.fillText(`${t.target}: ${TARGET}`, W / 2, 90);
     ctx.font = "bold 44px ui-monospace, monospace";
-    [...best.genome].forEach((ch, i) => {
+    [...best].forEach((ch, i) => {
       ctx.fillStyle = ch === TARGET[i] ? "#15803d" : "#b91c1c";
       ctx.fillText(ch, W / 2 + (i - TARGET.length / 2) * 30 + 15, 190);
     });
-    const rows = [...gaText.population].sort((a, b) => b.fitness - a.fitness).slice(1, 7);
+    const rows = [...gas.text.population].sort((a, b) => b.fitness - a.fitness).slice(1, 7);
     ctx.font = "20px ui-monospace, monospace"; ctx.fillStyle = "#5b6b7f";
-    rows.forEach((ind, i) => ctx.fillText(ind.genome, W / 2, 260 + i * 34));
+    rows.forEach((ind, i) => ctx.fillText(ind.genome as string, W / 2, 260 + i * 34));
     ctx.textAlign = "start";
-    $("detail").innerHTML = `<b>${T[lang].best}:</b> ${(best.fitness * 100).toFixed(0)}٪`;
+    $("detail").innerHTML = `<b>${t.best}:</b> ${(gas.text.best.fitness * 100).toFixed(0)}٪`;
+  } else if (mode === "knapsack") {
+    const g = genome as boolean[];
+    const { weight, value } = knapsackTotals(g);
+    const cols = 6, cw = (W - 80) / cols, chh = 92;
+    ITEMS.forEach((item, i) => {
+      const x = 40 + (i % cols) * cw, y = 36 + Math.floor(i / cols) * chh;
+      ctx.globalAlpha = g[i] ? 1 : 0.28;
+      ctx.fillStyle = `hsl(${item.hue} 65% 82%)`;
+      ctx.strokeStyle = g[i] ? "#0e7c86" : "#b8a888"; ctx.lineWidth = g[i] ? 3.5 : 1.5;
+      ctx.beginPath(); ctx.roundRect(x + 5, y, cw - 10, chh - 14, 12); ctx.fill(); ctx.stroke();
+      ctx.globalAlpha = 1;
+      ctx.fillStyle = "#18273a"; ctx.font = "bold 15px system-ui"; ctx.textAlign = "center";
+      ctx.fillText(lang === "fa" ? item.fa : item.en, x + cw / 2, y + 30);
+      ctx.font = "14px system-ui";
+      ctx.fillText(`${t.weight} ${item.weight} · ${t.value} ${item.value}`, x + cw / 2, y + 54);
+      ctx.textAlign = "start";
+    });
+    const ratio = Math.min(1, weight / KNAPSACK_CAPACITY);
+    ctx.fillStyle = "#e5d9bd"; ctx.beginPath(); ctx.roundRect(40, H - 44, W - 80, 20, 10); ctx.fill();
+    ctx.fillStyle = weight > KNAPSACK_CAPACITY ? "#b91c1c" : "#0e7c86";
+    ctx.beginPath(); ctx.roundRect(40, H - 44, (W - 80) * ratio, 20, 10); ctx.fill();
+    $("detail").innerHTML = `<b>${t.weight}:</b> ${weight}/${KNAPSACK_CAPACITY} · <b>${t.value}:</b> ${value}`;
+  } else if (mode === "landscape") {
+    const cell = 10;
+    for (let gx = 0; gx < W / cell; gx++) for (let gy = 0; gy < H / cell; gy++) {
+      const x = (gx * cell / W) * 10.24 - 5.12, y = (gy * cell / H) * 10.24 - 5.12;
+      const v = landscapeValue("rastrigin", x, y) / 80;
+      ctx.fillStyle = `hsl(${240 - v * 240} 75% ${72 - v * 38}%)`;
+      ctx.fillRect(gx * cell, gy * cell, cell, cell);
+    }
+    const toPx = (v: number, size: number) => ((v + 5.12) / 10.24) * size;
+    for (const ind of gas.landscape.population) {
+      const [x, y] = ind.genome as number[];
+      ctx.fillStyle = "rgba(24,39,58,.55)";
+      ctx.beginPath(); ctx.arc(toPx(x, W), toPx(y, H), 3, 0, 7); ctx.fill();
+    }
+    const [bx, by] = genome as number[];
+    ctx.fillStyle = "#fff"; ctx.strokeStyle = "#18273a"; ctx.lineWidth = 3;
+    ctx.beginPath(); ctx.arc(toPx(bx, W), toPx(by, H), 9, 0, 7); ctx.fill(); ctx.stroke();
+    $("detail").innerHTML = `<b>Rastrigin f(${bx.toFixed(2)}, ${by.toFixed(2)}) = ${landscapeValue("rastrigin", bx, by).toFixed(3)}</b> · global min f(0,0)=0`;
+  } else if (mode === "image") {
+    const half = W / 2 - 30;
+    const paintTarget = (ox: number) => {
+      for (let i = 0; i < 46; i++) for (let j = 0; j < 40; j++) {
+        ctx.fillStyle = `hsl(${targetHue(i / 46, j / 40)} 70% 60%)`;
+        ctx.fillRect(ox + (i / 46) * half, 40 + (j / 40) * (H - 110), half / 46 + 1, (H - 110) / 40 + 1);
+      }
+    };
+    paintTarget(20);
+    ctx.fillStyle = "#fff";
+    ctx.fillRect(W / 2 + 10, 40, half, H - 110);
+    for (const b of genome as Blob[]) {
+      ctx.fillStyle = `hsla(${b.hue} 75% 55% / ${b.alpha})`;
+      ctx.beginPath();
+      ctx.ellipse(W / 2 + 10 + b.x * half, 40 + b.y * (H - 110), b.rx * half, b.ry * (H - 110), 0, 0, 7);
+      ctx.fill();
+    }
+    ctx.fillStyle = "#18273a"; ctx.font = "bold 16px system-ui"; ctx.textAlign = "center";
+    ctx.fillText(t.target, 20 + half / 2, 28);
+    ctx.fillText(t.champion, W / 2 + 10 + half / 2, 28);
+    ctx.textAlign = "start";
+    $("detail").innerHTML = `<b>${t.best}:</b> ${(gas.image.best.fitness * 100).toFixed(1)}٪`;
+  } else {
+    const sim = simulateNeuro(genome as number[]);
+    ctx.strokeStyle = "#e5d9bd"; ctx.lineWidth = 2;
+    for (let i = 1; i < 6; i++) {
+      ctx.beginPath(); ctx.moveTo((W / 6) * i, 20); ctx.lineTo((W / 6) * i, H - 20); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(20, (H / 6) * i); ctx.lineTo(W - 20, (H / 6) * i); ctx.stroke();
+    }
+    ctx.strokeStyle = "#0e7c86"; ctx.lineWidth = 3; ctx.beginPath();
+    sim.path.forEach(([x, y], i) => { i ? ctx.lineTo(x * W, y * H) : ctx.moveTo(x * W, y * H); });
+    ctx.stroke();
+    for (const [x, y] of sim.food) {
+      ctx.fillStyle = "#d97706";
+      ctx.beginPath(); ctx.arc(x * W, y * H, 9, 0, 7); ctx.fill();
+    }
+    const [lx, ly] = sim.path[sim.path.length - 1];
+    ctx.fillStyle = "#18273a";
+    ctx.beginPath(); ctx.arc(lx * W, ly * H, 11, 0, 7); ctx.fill();
+    ctx.fillStyle = "#fff"; ctx.beginPath(); ctx.arc(lx * W + 3, ly * H - 3, 3.5, 0, 7); ctx.fill();
+    $("detail").innerHTML = `<b>${t.eaten}:</b> ${sim.eaten} · <b>${t.best}:</b> ${gas.neuro.best.fitness.toFixed(2)}`;
   }
 }
+
 function drawChart(): void {
   const ctx = chart.getContext("2d")!;
-  const W = chart.width, H = chart.height, hist = active().history.slice(-160);
+  const W = chart.width, H = chart.height;
+  const hist = active().history.slice(-180);
   ctx.clearRect(0, 0, W, H); ctx.fillStyle = "#fff"; ctx.fillRect(0, 0, W, H);
   if (hist.length < 2) return;
-  const max = Math.max(...hist.map((h) => h.best)) * 1.05, min = Math.min(...hist.map((h) => h.average)) * 0.9;
-  const line = (get: (h: typeof hist[0]) => number, color: string) => {
-    ctx.strokeStyle = color; ctx.lineWidth = 2.5; ctx.beginPath();
-    hist.forEach((h, i) => { const x = 8 + (i / (hist.length - 1)) * (W - 16), y = H - 8 - ((get(h) - min) / (max - min || 1)) * (H - 16); i ? ctx.lineTo(x, y) : ctx.moveTo(x, y); });
-    ctx.stroke();
+  const all = comparing ? [...hist, ...shadow().history.slice(-180)] : hist;
+  const max = Math.max(...all.map((h) => h.best)) * 1.05;
+  const min = Math.min(...all.map((h) => h.average)) * 0.9;
+  const line = (data: typeof hist, get: (h: typeof hist[0]) => number, color: string, dash: number[] = []) => {
+    ctx.strokeStyle = color; ctx.lineWidth = 2.5; ctx.setLineDash(dash); ctx.beginPath();
+    data.forEach((h, i) => {
+      const x = 8 + (i / Math.max(1, data.length - 1)) * (W - 16);
+      const y = H - 22 - ((get(h) - min) / (max - min || 1)) * (H - 34);
+      i ? ctx.lineTo(x, y) : ctx.moveTo(x, y);
+    });
+    ctx.stroke(); ctx.setLineDash([]);
   };
-  line((h) => h.best, "#0e7c86"); line((h) => h.average, "#d97706");
+  line(hist, (h) => h.best, "#0e7c86");
+  line(hist, (h) => h.average, "#d97706");
+  // Diversity on its own normalised scale (bottom band).
+  const dMax = Math.max(...hist.map((h) => h.diversity), 0.01);
+  line(hist, (h) => min + (h.diversity / dMax) * (max - min) * 0.35, "#7c3aed");
+  if (comparing) line(shadow().history.slice(-180), (h) => h.best, "#b91c1c", [6, 4]);
+  ctx.fillStyle = "#5b6b7f"; ctx.font = "12px system-ui";
+  ctx.fillText(`${T[lang].best} · ${T[lang].avg} · ${T[lang].diversity}`, 8, H - 6);
 }
+
 function syncStats(): void {
   const ga = active(), t = T[lang], last = ga.history[ga.history.length - 1];
-  $("stats").innerHTML = `<span>${t.gen}: <b>${ga.generation}</b></span><span>${t.best}: <b>${last.best.toFixed(3)}</b></span><span>${t.avg}: <b>${last.average.toFixed(3)}</b></span>`;
+  $("stats").innerHTML =
+    `<span>${t.gen}: <b>${ga.generation}</b></span>` +
+    `<span>${t.best}: <b>${last.best.toFixed(3)}</b></span>` +
+    `<span>${t.avg}: <b>${last.average.toFixed(3)}</b></span>` +
+    `<span>${t.diversity}: <b>${last.diversity.toFixed(3)}</b></span>`;
+  $("compareStats").textContent = comparing
+    ? `${t.compareLabel}: ${t.best} ${shadow().best.fitness.toFixed(3)} · ${t.gen} ${shadow().generation}`
+    : "";
+  const scrub = $("scrub") as HTMLInputElement;
+  scrub.max = String(Math.max(0, ga.snapshots.length - 1));
+  if (!scrubbing) scrub.value = scrub.max;
+  $("scrubVal").textContent = scrubbing
+    ? `${t.replay} ${ga.snapshots[Number(scrub.value)]?.generation ?? 0}`
+    : t.live;
+  $("hall").innerHTML = ga.hallOfFame.slice(0, 5)
+    .map((h) => `<li>${t.gen} ${h.generation} — ${h.fitness.toFixed(3)}</li>`).join("");
 }
+
 function tick(): void {
   frame++;
-  if (running && frame % 6 === 0) active().step();
+  if (running && frame % 6 === 0) {
+    active().step();
+    if (comparing) shadow().step();
+  }
   drawStage(); drawChart(); syncStats();
   requestAnimationFrame(tick);
 }
-document.querySelectorAll<HTMLButtonElement>("[data-mode]").forEach((b) => b.addEventListener("click", () => {
-  mode = b.dataset.mode as Mode;
-  document.querySelectorAll("[data-mode]").forEach((x) => x.classList.toggle("on", x === b));
-}));
-$("langBtn").addEventListener("click", () => { lang = lang === "fa" ? "en" : "fa"; $("langBtn").textContent = lang === "fa" ? "EN" : "فا"; applyLang(); });
+
+function setMode(m: Mode): void { mode = m; scrubbing = false; applyLang(); }
+
+document.querySelectorAll<HTMLButtonElement>("[data-mode]").forEach((b) =>
+  b.addEventListener("click", () => setMode(b.dataset.mode as Mode)));
+$("langBtn").addEventListener("click", () => {
+  lang = lang === "fa" ? "en" : "fa";
+  $("langBtn").textContent = lang === "fa" ? "EN" : "فا";
+  applyLang();
+});
 $("playBtn").addEventListener("click", () => { running = !running; applyLang(); });
-$("stepBtn").addEventListener("click", () => { active().step(); });
+$("stepBtn").addEventListener("click", () => { active().step(); if (comparing) shadow().step(); });
 $("resetBtn").addEventListener("click", resetAll);
+$("compareBtn").addEventListener("click", () => { comparing = !comparing; applyLang(); });
+$("scrub").addEventListener("input", (e) => {
+  const v = Number((e.target as HTMLInputElement).value);
+  scrubbing = v < active().snapshots.length - 1;
+});
+
+const PRESETS: Record<string, Partial<GaConfig>> = {
+  balanced: { islands: 1, adaptiveMutation: false, mutationRate: 0.08, crossoverRate: 0.85, selection: "tournament" },
+  explorer: { islands: 1, adaptiveMutation: false, mutationRate: 0.22, crossoverRate: 0.6, selection: "roulette" },
+  islands: { islands: 4, migrationInterval: 12, adaptiveMutation: false, mutationRate: 0.08 },
+  adaptive: { islands: 2, adaptiveMutation: true, mutationRate: 0.05 },
+  greedy: { islands: 1, adaptiveMutation: false, mutationRate: 0.02, crossoverRate: 0.95, selection: "tournament", tournamentSize: 7 },
+};
+$("preset").addEventListener("change", (e) => {
+  Object.assign(config, PRESETS[(e.target as HTMLSelectElement).value]);
+  ($("mut") as HTMLInputElement).value = String(Math.round(config.mutationRate * 100));
+  $("mutVal").textContent = config.mutationRate.toFixed(2);
+  ($("cross") as HTMLInputElement).value = String(Math.round(config.crossoverRate * 100));
+  $("crossVal").textContent = config.crossoverRate.toFixed(2);
+  ($("sel") as HTMLSelectElement).value = config.selection;
+  resetAll();
+});
+
 const bind = (id: string, key: "populationSize" | "mutationRate" | "crossoverRate", scale: number) => {
   ($(id) as HTMLInputElement).addEventListener("input", (e) => {
     const v = Number((e.target as HTMLInputElement).value) / scale;
-    config[key] = v; $(id + "Val").textContent = key === "populationSize" ? String(v) : v.toFixed(2);
+    config[key] = v;
+    $(id + "Val").textContent = key === "populationSize" ? String(v) : v.toFixed(2);
     if (key === "populationSize") resetAll();
-    else { gaCreatures.config[key] = v; gaTsp.config[key] = v; gaText.config[key] = v; }
+    else for (const m of MODES) { gas[m].config[key] = v; shadows[m].config[key] = v; }
   });
 };
 bind("pop", "populationSize", 1); bind("mut", "mutationRate", 100); bind("cross", "crossoverRate", 100);
 ($("sel") as HTMLSelectElement).addEventListener("change", (e) => {
   config.selection = (e.target as HTMLSelectElement).value as GaConfig["selection"];
-  gaCreatures.config.selection = config.selection; gaTsp.config.selection = config.selection; gaText.config.selection = config.selection;
+  for (const m of MODES) { gas[m].config.selection = config.selection; shadows[m].config.selection = config.selection; }
 });
-applyLang(); tick();
+($("seed") as HTMLInputElement).value = String(config.seed);
+$("seed").addEventListener("change", (e) => {
+  config.seed = Number((e.target as HTMLInputElement).value) || 42;
+  resetAll();
+});
+
+$("shareBtn").addEventListener("click", async () => {
+  const p = new URLSearchParams({
+    mode, lang, seed: String(config.seed), pop: String(config.populationSize),
+    mut: String(config.mutationRate), cross: String(config.crossoverRate),
+    islands: String(config.islands), adaptive: config.adaptiveMutation ? "1" : "0",
+  });
+  const url = `${location.origin}${location.pathname}?${p}`;
+  history.replaceState(null, "", url);
+  try { await navigator.clipboard.writeText(url); $("shareBtn").textContent = T[lang].copied; }
+  catch { /* clipboard unavailable: URL bar already updated */ }
+  setTimeout(applyLang, 1600);
+});
+$("exportBtn").addEventListener("click", () => {
+  const blob = new Blob([JSON.stringify({ mode, run: active().exportRun() }, null, 2)],
+    { type: "application/json" });
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(blob);
+  a.download = `ga-run-${mode}-gen${active().generation}.json`;
+  a.click();
+  URL.revokeObjectURL(a.href);
+});
+$("importBtn").addEventListener("click", () => ($("importFile") as HTMLInputElement).click());
+$("importFile").addEventListener("change", async (e) => {
+  const file = (e.target as HTMLInputElement).files?.[0];
+  if (!file) return;
+  const data = JSON.parse(await file.text()) as { mode: Mode; run: RunExport<unknown> };
+  if (MODES.includes(data.mode)) setMode(data.mode);
+  active().importRun(data.run);
+  scrubbing = false;
+});
+
+document.addEventListener("keydown", (e) => {
+  if ((e.target as HTMLElement).tagName === "INPUT" && (e.target as HTMLInputElement).type === "number") return;
+  if (e.code === "Space") { e.preventDefault(); running = !running; applyLang(); }
+  else if (e.key === "n" || e.key === "N") { active().step(); if (comparing) shadow().step(); }
+  else if (e.key === "r" || e.key === "R") resetAll();
+  else if (e.key === "l" || e.key === "L") $("langBtn").click();
+  else if (/^[1-7]$/.test(e.key)) setMode(MODES[Number(e.key) - 1]);
+});
+
+($("pop") as HTMLInputElement).value = String(config.populationSize);
+$("popVal").textContent = String(config.populationSize);
+applyLang();
+tick();

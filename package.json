@@ -1,12 +1,13 @@
 {
   "name": "evolutionary-algorithm-lab",
-  "version": "1.0.0",
-  "description": "Interactive bilingual (FA/EN) genetic algorithm lab: evolve creatures, Iranian-city TSP routes and text.",
+  "version": "2.0.0",
+  "description": "Interactive bilingual (FA/EN) genetic algorithm lab v2: 7 worlds incl. knapsack, Rastrigin, image evolution, neuroevolution; island model, adaptive mutation.",
   "type": "module",
   "scripts": {
     "build": "tsc -p tsconfig.json",
     "test": "npm run build && node --test tests/ga.test.mjs",
-    "start": "npm run build && npx --yes serve . -l 4173"
+    "start": "npm run build && npx --yes serve . -l 4173",
+    "benchmark": "npm run build && node scripts/benchmark.mjs"
   },
   "devDependencies": {
     "typescript": "^5.7.0"

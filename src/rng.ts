@@ -14,4 +14,7 @@ export class Rng {
   pick<T>(arr: readonly T[]): T { return arr[this.int(0, arr.length)]; }
   shuffle<T>(arr: T[]): T[] { for (let i = arr.length - 1; i > 0; i--) { const j = this.int(0, i + 1); [arr[i], arr[j]] = [arr[j], arr[i]]; } return arr; }
   gaussian(): number { const u = Math.max(this.next(), 1e-9); return Math.sqrt(-2 * Math.log(u)) * Math.cos(2 * Math.PI * this.next()); }
+  /** v2: expose/restore state for run export/import. */
+  getState(): number { return this.state >>> 0; }
+  setState(state: number): void { this.state = state >>> 0 || 1; }
 }

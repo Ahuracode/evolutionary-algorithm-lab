@@ -43,3 +43,61 @@ test("same seed, same evolution", () => {
     for (let i = 0; i < 30; i++) ga.step(); return ga.best.fitness; };
   assert.equal(run(), run());
 });
+
+import { knapsackProblem, knapsackTotals, KNAPSACK_CAPACITY, rastriginProblem,
+  landscapeValue, imageProblem, neuroProblem, simulateNeuro } from "../dist/problems.js";
+
+test("knapsack respects capacity and gains value", () => {
+  const ga = new GeneticAlgorithm(knapsackProblem, { ...defaultConfig, populationSize: 120, mutationRate: 0.04, seed: 4 });
+  for (let i = 0; i < 200; i++) ga.step();
+  const { weight, value } = knapsackTotals(ga.best.genome);
+  assert.ok(weight <= KNAPSACK_CAPACITY, `weight ${weight}`);
+  assert.ok(value > 150, `value ${value}`);
+});
+test("rastrigin landscape approaches global minimum", () => {
+  assert.equal(landscapeValue("rastrigin", 0, 0), 0);
+  const ga = new GeneticAlgorithm(rastriginProblem, { ...defaultConfig, populationSize: 140, mutationRate: 0.12, seed: 8 });
+  for (let i = 0; i < 300; i++) ga.step();
+  assert.ok(ga.best.fitness > -2, `fitness ${ga.best.fitness}`);
+});
+test("image evolution improves toward target", () => {
+  const ga = new GeneticAlgorithm(imageProblem, { ...defaultConfig, populationSize: 90, mutationRate: 0.1, seed: 6 });
+  const first = ga.best.fitness;
+  for (let i = 0; i < 120; i++) ga.step();
+  assert.ok(ga.best.fitness > first + 0.08, `${first} -> ${ga.best.fitness}`);
+});
+test("neuroevolution learns to eat", () => {
+  const ga = new GeneticAlgorithm(neuroProblem, { ...defaultConfig, populationSize: 110, mutationRate: 0.08, seed: 13 });
+  for (let i = 0; i < 160; i++) ga.step();
+  assert.ok(simulateNeuro(ga.best.genome).eaten >= 2, `eaten ${simulateNeuro(ga.best.genome).eaten}`);
+});
+test("island model with migration still evolves", () => {
+  const ga = new GeneticAlgorithm(creatureProblem, { ...defaultConfig, islands: 4, migrationInterval: 10, seed: 17 });
+  const first = ga.best.fitness;
+  for (let i = 0; i < 120; i++) ga.step();
+  assert.ok(ga.best.fitness > first);
+  assert.equal(ga.population.length, defaultConfig.populationSize);
+});
+test("adaptive mutation boosts rate when diversity collapses", () => {
+  const ga = new GeneticAlgorithm(textProblem, { ...defaultConfig, adaptiveMutation: true, mutationRate: 0.03, populationSize: 60, seed: 2 });
+  for (let i = 0; i < 400 && ga.best.fitness < 1; i++) ga.step();
+  assert.ok(ga.history.some((h) => h.mutationRate > 0.03), "rate should adapt upward");
+});
+test("export/import round-trips and continues identically", () => {
+  const a = new GeneticAlgorithm(creatureProblem, { ...defaultConfig, seed: 31 });
+  for (let i = 0; i < 40; i++) a.step();
+  const snapshot = JSON.parse(JSON.stringify(a.exportRun()));
+  const b = new GeneticAlgorithm(creatureProblem, { ...defaultConfig, seed: 999 });
+  b.importRun(snapshot);
+  for (let i = 0; i < 25; i++) { a.step(); b.step(); }
+  assert.equal(b.best.fitness, a.best.fitness);
+  assert.equal(b.generation, a.generation);
+});
+test("hall of fame and snapshots are recorded", () => {
+  const ga = new GeneticAlgorithm(creatureProblem, { ...defaultConfig, seed: 23 });
+  for (let i = 0; i < 50; i++) ga.step();
+  assert.ok(ga.hallOfFame.length >= 2);
+  assert.ok(ga.hallOfFame[0].fitness >= ga.hallOfFame[1].fitness);
+  assert.equal(ga.snapshots.length, 51);
+  assert.ok(ga.history.every((h) => h.diversity >= 0));
+});

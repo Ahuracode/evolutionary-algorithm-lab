@@ -68,3 +68,165 @@ export const textProblem: Problem<string> = {
   mutate: (s, rate, rng) => [...s].map((ch) => (rng.next() < rate ? ALPHABET[rng.int(0, ALPHABET.length)] : ch)).join(""),
   clone: (s) => s,
 };
+
+/* ---------- 4. Knapsack: pack maximum value under a weight cap ---------- */
+export interface Item { fa: string; en: string; weight: number; value: number; hue: number; }
+export const KNAPSACK_CAPACITY = 60;
+export const ITEMS: Item[] = [
+  ["کتاب", "Book", 6, 14], ["لپ‌تاپ", "Laptop", 12, 38], ["دوربین", "Camera", 9, 30],
+  ["چادر", "Tent", 14, 26], ["غذا", "Food", 8, 16], ["آب", "Water", 10, 18],
+  ["طناب", "Rope", 5, 11], ["چراغ", "Lamp", 4, 12], ["نقشه", "Map", 2, 9],
+  ["قطب‌نما", "Compass", 2, 10], ["پتو", "Blanket", 9, 15], ["ابزار", "Tools", 11, 24],
+  ["دارو", "Medicine", 3, 17], ["رادیو", "Radio", 6, 15], ["دوربین دوچشمی", "Binoculars", 7, 19],
+  ["کفش اضافه", "Spare shoes", 8, 12], ["باتری", "Battery", 5, 14], ["چاقو", "Knife", 3, 10],
+  ["کیسه‌خواب", "Sleeping bag", 13, 22], ["اجاق", "Stove", 10, 20], ["عسل", "Honey", 4, 9],
+  ["چای", "Tea", 2, 7], ["دفترچه", "Notebook", 3, 8], ["گیتار", "Guitar", 15, 28],
+].map(([fa, en, weight, value], i) => ({
+  fa: fa as string, en: en as string, weight: weight as number,
+  value: value as number, hue: (i * 47) % 360,
+}));
+export function knapsackTotals(genome: readonly boolean[]): { weight: number; value: number } {
+  let weight = 0, value = 0;
+  genome.forEach((take, i) => { if (take) { weight += ITEMS[i].weight; value += ITEMS[i].value; } });
+  return { weight, value };
+}
+export const knapsackProblem: Problem<boolean[]> = {
+  randomGenome: (rng) => ITEMS.map(() => rng.next() < 0.35),
+  fitness: (g) => {
+    const { weight, value } = knapsackTotals(g);
+    return weight <= KNAPSACK_CAPACITY ? value : value - (weight - KNAPSACK_CAPACITY) * 8;
+  },
+  crossover: (a, b, rng) => a.map((v, i) => (rng.next() < 0.5 ? v : b[i])),
+  mutate: (g, rate, rng) => g.map((v) => (rng.next() < rate ? !v : v)),
+  clone: (g) => [...g],
+};
+
+/* ---------- 5. Landscape: Rastrigin / Ackley function optimisation ---------- */
+export type LandscapeKind = "rastrigin" | "ackley";
+export function landscapeValue(kind: LandscapeKind, x: number, y: number): number {
+  if (kind === "rastrigin") {
+    return 20 + x * x - 10 * Math.cos(2 * Math.PI * x) + y * y - 10 * Math.cos(2 * Math.PI * y);
+  }
+  return -20 * Math.exp(-0.2 * Math.sqrt(0.5 * (x * x + y * y)))
+    - Math.exp(0.5 * (Math.cos(2 * Math.PI * x) + Math.cos(2 * Math.PI * y))) + Math.E + 20;
+}
+export function makeLandscapeProblem(kind: LandscapeKind): Problem<number[]> {
+  const bound = kind === "rastrigin" ? 5.12 : 5;
+  const clamp = (v: number) => Math.min(bound, Math.max(-bound, v));
+  return {
+    randomGenome: (rng) => [rng.range(-bound, bound), rng.range(-bound, bound)],
+    fitness: ([x, y]) => -landscapeValue(kind, x, y),
+    crossover: (a, b, rng) => {
+      const t = rng.next();
+      return [a[0] * t + b[0] * (1 - t), a[1] * t + b[1] * (1 - t)];
+    },
+    mutate: (g, rate, rng) => g.map((v) =>
+      clamp(v + (rng.next() < rate * 3 ? rng.gaussian() * 0.55 : 0))),
+    clone: (g) => [...g],
+  };
+}
+export const rastriginProblem = makeLandscapeProblem("rastrigin");
+
+/* ---------- 6. Image: evolve translucent ellipses toward a target scene ---------- */
+export interface Blob { x: number; y: number; rx: number; ry: number; hue: number; alpha: number; }
+export const IMAGE_BLOBS = 26;
+/** Target scene as a hue field: sky, sun, mountains, meadow, house. */
+export function targetHue(x: number, y: number): number {
+  if (Math.hypot(x - 0.78, y - 0.2) < 0.13) return 45;              // sun
+  if (x > 0.58 && x < 0.74 && y > 0.52 && y < 0.78) return 18;       // house
+  if (y > 0.72) return 120;                                          // meadow
+  if (y > 0.45 + 0.18 * Math.abs(x - 0.3)) return 260;               // mountains
+  return 205;                                                        // sky
+}
+function hueDistance(a: number, b: number): number {
+  const d = Math.abs(a - b) % 360;
+  return Math.min(d, 360 - d) / 180;
+}
+const SAMPLES: Array<[number, number]> = [];
+for (let i = 0; i < 28; i++) for (let j = 0; j < 18; j++) {
+  SAMPLES.push([(i + 0.5) / 28, (j + 0.5) / 18]);
+}
+export const imageProblem: Problem<Blob[]> = {
+  randomGenome: (rng) => Array.from({ length: IMAGE_BLOBS }, () => ({
+    x: rng.next(), y: rng.next(), rx: rng.range(0.05, 0.3), ry: rng.range(0.04, 0.22),
+    hue: rng.int(0, 360), alpha: rng.range(0.35, 0.9),
+  })),
+  fitness: (blobs) => {
+    let error = 0;
+    for (const [x, y] of SAMPLES) {
+      let hue = 0, weight = 0;
+      for (const b of blobs) {
+        const d = ((x - b.x) / b.rx) ** 2 + ((y - b.y) / b.ry) ** 2;
+        if (d < 1) { const w = b.alpha * (1 - d); hue += b.hue * w; weight += w; }
+      }
+      const painted = weight > 0.02 ? hue / weight : 0;
+      error += weight > 0.02 ? hueDistance(painted, targetHue(x, y)) : 0.65;
+    }
+    return 1 - error / SAMPLES.length;
+  },
+  crossover: (a, b, rng) => a.map((v, i) => ({ ...(rng.next() < 0.5 ? v : b[i]) })),
+  mutate: (blobs, rate, rng) => blobs.map((b) => {
+    if (rng.next() >= rate * 2) return { ...b };
+    const j = (v: number, s: number) => v + rng.gaussian() * s;
+    return {
+      x: Math.min(1, Math.max(0, j(b.x, 0.06))), y: Math.min(1, Math.max(0, j(b.y, 0.06))),
+      rx: Math.min(0.45, Math.max(0.02, j(b.rx, 0.03))),
+      ry: Math.min(0.35, Math.max(0.02, j(b.ry, 0.03))),
+      hue: (b.hue + rng.gaussian() * 28 + 360) % 360,
+      alpha: Math.min(1, Math.max(0.15, j(b.alpha, 0.08))),
+    };
+  }),
+  clone: (blobs) => blobs.map((b) => ({ ...b })),
+};
+
+/* ---------- 7. Neuroevolution: tiny neural nets steering to food ---------- */
+export const NEURO_INPUTS = 4, NEURO_HIDDEN = 6, NEURO_OUTPUTS = 2;
+export const NEURO_GENES =
+  NEURO_INPUTS * NEURO_HIDDEN + NEURO_HIDDEN + NEURO_HIDDEN * NEURO_OUTPUTS + NEURO_OUTPUTS;
+/** Deterministic arena: creature steers with its net, eats respawning food. */
+export function simulateNeuro(weights: readonly number[], steps = 220): {
+  fitness: number; eaten: number; path: Array<[number, number]>; food: Array<[number, number]>;
+} {
+  let x = 0.5, y = 0.5, heading = 0, eaten = 0;
+  const foods: Array<[number, number]> = [
+    [0.82, 0.25], [0.2, 0.3], [0.7, 0.8], [0.3, 0.75], [0.55, 0.45], [0.9, 0.65],
+  ];
+  let fi = 0;
+  const path: Array<[number, number]> = [[x, y]];
+  const w = (i: number) => weights[i] ?? 0;
+  for (let s = 0; s < steps; s++) {
+    const [fx, fy] = foods[fi % foods.length];
+    const dx = fx - x, dy = fy - y;
+    const dist = Math.hypot(dx, dy) || 1e-9;
+    const inputs = [dx, dy, Math.sin(heading), Math.cos(heading)];
+    const hidden: number[] = [];
+    for (let h = 0; h < NEURO_HIDDEN; h++) {
+      let sum = w(NEURO_INPUTS * NEURO_HIDDEN + h);
+      for (let i = 0; i < NEURO_INPUTS; i++) sum += inputs[i] * w(i * NEURO_HIDDEN + h);
+      hidden.push(Math.tanh(sum));
+    }
+    const outBase = NEURO_INPUTS * NEURO_HIDDEN + NEURO_HIDDEN;
+    const outputs: number[] = [];
+    for (let o = 0; o < NEURO_OUTPUTS; o++) {
+      let sum = w(outBase + NEURO_HIDDEN * NEURO_OUTPUTS + o);
+      for (let h = 0; h < NEURO_HIDDEN; h++) sum += hidden[h] * w(outBase + h * NEURO_OUTPUTS + o);
+      outputs.push(Math.tanh(sum));
+    }
+    heading += outputs[0] * 0.35;
+    const speed = 0.006 + 0.01 * (outputs[1] * 0.5 + 0.5);
+    x = Math.min(0.98, Math.max(0.02, x + Math.cos(heading) * speed));
+    y = Math.min(0.98, Math.max(0.02, y + Math.sin(heading) * speed));
+    if (dist < 0.045) { eaten++; fi++; }
+    if (s % 4 === 0) path.push([x, y]);
+  }
+  const [fx, fy] = foods[fi % foods.length];
+  const fitness = eaten * 2 - Math.hypot(fx - x, fy - y);
+  return { fitness, eaten, path, food: foods };
+}
+export const neuroProblem: Problem<number[]> = {
+  randomGenome: (rng) => Array.from({ length: NEURO_GENES }, () => rng.gaussian() * 0.8),
+  fitness: (g) => simulateNeuro(g).fitness,
+  crossover: (a, b, rng) => a.map((v, i) => (rng.next() < 0.5 ? v : b[i])),
+  mutate: (g, rate, rng) => g.map((v) => v + (rng.next() < rate ? rng.gaussian() * 0.35 : 0)),
+  clone: (g) => [...g],
+};

@@ -2,25 +2,32 @@
 <html lang="fa" dir="rtl">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Evolutionary Algorithm Lab — آزمایشگاه الگوریتم تکاملی</title>
-<meta name="description" content="Interactive genetic algorithm lab: evolve creatures, Iranian-city routes and text. Bilingual FA/EN.">
+<title>Evolutionary Algorithm Lab v2 — آزمایشگاه الگوریتم تکاملی</title>
+<meta name="description" content="Interactive genetic algorithm lab v2: creatures, TSP, text, knapsack, Rastrigin landscape, image evolution and neuroevolution. Bilingual FA/EN, island model, adaptive mutation.">
 <style>
 *{box-sizing:border-box}body{margin:0;font-family:system-ui,"Segoe UI",Tahoma,"Noto Sans Arabic",sans-serif;background:#f3ead6;color:#18273a}
 header{padding:22px 20px 6px;display:flex;justify-content:space-between;align-items:start;gap:12px;flex-wrap:wrap}
 h1{margin:0;font-size:30px}header p{margin:4px 0 0;color:#5b6b7f}
-button,select{font:inherit;padding:8px 16px;border:2px solid #18273a;border-radius:999px;background:#fff;cursor:pointer;font-weight:700}
+button,select{font:inherit;padding:8px 14px;border:2px solid #18273a;border-radius:999px;background:#fff;cursor:pointer;font-weight:700}
 button.on{background:#0e7c86;color:#fff;border-color:#0e7c86}
+button:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid #d97706;outline-offset:2px}
 .tabs,.controls{display:flex;gap:8px;flex-wrap:wrap;padding:12px 20px;align-items:center}
-main{display:grid;grid-template-columns:1fr 320px;gap:14px;padding:0 20px 24px}
-@media(max-width:900px){main{grid-template-columns:1fr}}
+main{display:grid;grid-template-columns:1fr 340px;gap:14px;padding:0 20px 24px}
+@media(max-width:900px){main{grid-template-columns:1fr}h1{font-size:24px}button,select{padding:7px 10px}}
 .card{background:#fff;border:2px solid #18273a;border-radius:16px;padding:12px;box-shadow:5px 5px 0 #18273a22}
 canvas{width:100%;height:auto;display:block;border-radius:10px}
-#stats{display:flex;gap:18px;flex-wrap:wrap;padding:10px 4px 2px;font-size:17px}
-#detail{padding:6px 4px;color:#33475e;line-height:1.9}
+#stats{display:flex;gap:16px;flex-wrap:wrap;padding:10px 4px 2px;font-size:16px}
+#detail{padding:6px 4px;color:#33475e;line-height:1.9;overflow-wrap:anywhere}
+#compareStats{padding:4px;color:#7c2d12;font-weight:700}
 label{display:flex;justify-content:space-between;gap:8px;margin:12px 0 2px;font-weight:700}
 input[type=range]{width:100%;accent-color:#0e7c86}
-footer{padding:0 20px 26px;color:#5b6b7f}
+input[type=number]{width:110px;font:inherit;padding:6px 10px;border:2px solid #18273a;border-radius:999px}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:10px}
+#hall{margin:10px 0 0;padding-inline-start:22px;line-height:1.9;color:#33475e}
+aside h3{margin:16px 0 4px}
+footer{padding:0 20px 26px;color:#5b6b7f;line-height:1.9}
 a{color:#0e7c86;font-weight:700}
+kbd{background:#18273a;color:#fff;border-radius:5px;padding:1px 6px;font-size:12px}
 </style>
 </head>
 <body>
@@ -32,11 +39,19 @@ a{color:#0e7c86;font-weight:700}
   <button data-mode="creatures" class="on" data-i18n="creatures"></button>
   <button data-mode="tsp" data-i18n="tsp"></button>
   <button data-mode="text" data-i18n="text"></button>
+  <button data-mode="knapsack" data-i18n="knapsack"></button>
+  <button data-mode="landscape" data-i18n="landscape"></button>
+  <button data-mode="image" data-i18n="image"></button>
+  <button data-mode="neuro" data-i18n="neuro"></button>
 </nav>
 <main>
   <section class="card">
     <canvas id="stage" width="920" height="480"></canvas>
-    <div id="stats"></div><div id="detail"></div>
+    <div id="stats"></div>
+    <div id="compareStats"></div>
+    <div id="detail"></div>
+    <label><span data-i18n="scrub"></span><span id="scrubVal">●</span></label>
+    <input id="scrub" type="range" min="0" max="0" value="0">
   </section>
   <aside class="card">
     <div class="controls" style="padding:0">
@@ -44,6 +59,14 @@ a{color:#0e7c86;font-weight:700}
       <button id="stepBtn" data-i18n="step"></button>
       <button id="resetBtn" data-i18n="reset"></button>
     </div>
+    <label><span data-i18n="preset"></span></label>
+    <select id="preset">
+      <option value="balanced" data-i18n="presetBalanced"></option>
+      <option value="explorer" data-i18n="presetExplorer"></option>
+      <option value="islands" data-i18n="presetIslands"></option>
+      <option value="adaptive" data-i18n="presetAdaptive"></option>
+      <option value="greedy" data-i18n="presetGreedy"></option>
+    </select>
     <label><span data-i18n="pop"></span><span id="popVal">80</span></label>
     <input id="pop" type="range" min="20" max="240" step="10" value="80">
     <label><span data-i18n="mut"></span><span id="mutVal">0.08</span></label>
@@ -52,10 +75,26 @@ a{color:#0e7c86;font-weight:700}
     <input id="cross" type="range" min="0" max="100" value="85">
     <label><span data-i18n="sel"></span></label>
     <select id="sel"><option value="tournament" data-i18n="tournament"></option><option value="roulette" data-i18n="roulette"></option></select>
-    <canvas id="chart" width="300" height="150" style="margin-top:14px"></canvas>
+    <div class="row">
+      <button id="compareBtn" data-i18n="compare"></button>
+      <button id="shareBtn" data-i18n="share"></button>
+    </div>
+    <div class="row">
+      <button id="exportBtn" data-i18n="exportRun"></button>
+      <button id="importBtn" data-i18n="importRun"></button>
+      <input id="importFile" type="file" accept="application/json" hidden>
+    </div>
+    <label><span data-i18n="seed"></span><input id="seed" type="number" value="42"></label>
+    <canvas id="chart" width="320" height="170" style="margin-top:14px"></canvas>
+    <h3 data-i18n="hall"></h3>
+    <ol id="hall"></ol>
   </aside>
 </main>
-<footer>🧬 <a href="https://github.com/Ahuracode/evolutionary-algorithm-lab">github.com/Ahuracode/evolutionary-algorithm-lab</a> · TypeScript · seeded &amp; reproducible</footer>
+<footer>
+  🧬 <a href="https://github.com/Ahuracode/evolutionary-algorithm-lab">github.com/Ahuracode/evolutionary-algorithm-lab</a>
+  · v2.0.0 · TypeScript · <span data-i18n="keys"></span>
+  <kbd>Space</kbd> <kbd>N</kbd> <kbd>R</kbd> <kbd>L</kbd> <kbd>1</kbd>–<kbd>7</kbd>
+</footer>
 <script type="module" src="dist/main.js"></script>
 </body>
 </html>
