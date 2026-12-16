@@ -1,4 +1,5 @@
 import { GeneticAlgorithm, defaultConfig, type GaConfig, type RunExport } from "./ga.js";
+import { PRESENTATION_STEPS } from "./presentation.js";
 import { Nsga2 } from "./pareto.js";
 import { runRace, type RaceResult } from "./race.js";
 import {
@@ -25,7 +26,7 @@ const T = {
     compare: "مقایسهٔ دو تنظیم", share: "اشتراک بذر", exportRun: "خروجی اجرا", importRun: "ورودی اجرا",
     seed: "بذر", hall: "تالار افتخار", keys: "میانبرها:", weight: "وزن", value: "ارزش",
     capacity: "ظرفیت", eaten: "غذای خورده", live: "زنده", replay: "بازپخش نسل",
-    compareLabel: "تنظیم دوم (جهش ×۲٫۵)", copied: "لینک کپی شد ✓", racerGa: "الگوریتم ژنتیک", racerGreedy: "حریصانه + جستجوی محلی", racerRandom: "جستجوی تصادفی", racerAnnealing: "شبیه‌سازی تبرید", evaluations: "ارزیابی", winner: "برنده", raceNote: "هر چهار روش روی همان کوله‌پشتی با بودجهٔ برابر ۱۲۰۰۰ ارزیابی و بذر یکسان", volume: "حجم", paretoFront: "جبههٔ پارتو", hypervolume: "ابر‌حجم", paretoNote: "بیشینه‌کردن ارزش و کمینه‌کردن وزن و حجم هم‌زمان با NSGA-II؛ نقطه‌های بزرگ روی جبههٔ پارتو هستند و رنگ یعنی حجم", lap: "زمان دور", power: "قدرت موتور", grip: "چسبندگی", aero: "آیرودینامیک", carWeight: "وزن بدنه", gearing: "ضریب دنده", topSpeed: "سرعت نهایی" },
+    compareLabel: "تنظیم دوم (جهش ×۲٫۵)", copied: "لینک کپی شد ✓", racerGa: "الگوریتم ژنتیک", racerGreedy: "حریصانه + جستجوی محلی", racerRandom: "جستجوی تصادفی", racerAnnealing: "شبیه‌سازی تبرید", evaluations: "ارزیابی", winner: "برنده", raceNote: "هر چهار روش روی همان کوله‌پشتی با بودجهٔ برابر ۱۲۰۰۰ ارزیابی و بذر یکسان", volume: "حجم", paretoFront: "جبههٔ پارتو", hypervolume: "ابر‌حجم", paretoNote: "بیشینه‌کردن ارزش و کمینه‌کردن وزن و حجم هم‌زمان با NSGA-II؛ نقطه‌های بزرگ روی جبههٔ پارتو هستند و رنگ یعنی حجم", lap: "زمان دور", power: "قدرت موتور", grip: "چسبندگی", aero: "آیرودینامیک", carWeight: "وزن بدنه", gearing: "ضریب دنده", topSpeed: "سرعت نهایی", present: "▶ حالت ارائه", prev: "قبلی", next: "بعدی", exitPresent: "خروج از ارائه", stepOf: "گام" },
   en: { title: "Evolutionary Algorithm Lab", sub: "v2 — seven evolving worlds, island model & adaptive mutation, live in your browser",
     creatures: "Creature race", tsp: "Iranian cities route", text: "Text evolution", knapsack: "Knapsack",
     landscape: "Rastrigin landscape", image: "Image evolution", neuro: "Neuroevolution", race: "Algorithm race", pareto: "Pareto multi-objective", cars: "Racing cars",
@@ -38,7 +39,7 @@ const T = {
     compare: "Compare two configs", share: "Share seed", exportRun: "Export run", importRun: "Import run",
     seed: "Seed", hall: "Hall of fame", keys: "Keys:", weight: "Weight", value: "Value",
     capacity: "Capacity", eaten: "Food eaten", live: "live", replay: "replaying generation",
-    compareLabel: "Config B (mutation ×2.5)", copied: "Link copied ✓", racerGa: "Genetic algorithm", racerGreedy: "Greedy + local search", racerRandom: "Random search", racerAnnealing: "Simulated annealing", evaluations: "evaluations", winner: "Winner", raceNote: "All four methods on the same knapsack, equal 12,000-evaluation budget, same seed", volume: "Volume", paretoFront: "Pareto front", hypervolume: "Hypervolume", paretoNote: "Maximise value, minimise weight and volume at once with NSGA-II; big dots are the Pareto front, colour = volume", lap: "Lap time", power: "Engine power", grip: "Grip", aero: "Aero", carWeight: "Body weight", gearing: "Gearing", topSpeed: "Top speed" },
+    compareLabel: "Config B (mutation ×2.5)", copied: "Link copied ✓", racerGa: "Genetic algorithm", racerGreedy: "Greedy + local search", racerRandom: "Random search", racerAnnealing: "Simulated annealing", evaluations: "evaluations", winner: "Winner", raceNote: "All four methods on the same knapsack, equal 12,000-evaluation budget, same seed", volume: "Volume", paretoFront: "Pareto front", hypervolume: "Hypervolume", paretoNote: "Maximise value, minimise weight and volume at once with NSGA-II; big dots are the Pareto front, colour = volume", lap: "Lap time", power: "Engine power", grip: "Grip", aero: "Aero", carWeight: "Body weight", gearing: "Gearing", topSpeed: "Top speed", present: "▶ Presentation mode", prev: "Prev", next: "Next", exitPresent: "Exit presentation", stepOf: "Step" },
 } as const;
 
 const params = new URLSearchParams(location.search);
@@ -422,12 +423,46 @@ function syncStats(): void {
     .map((h) => `<li>${t.gen} ${h.generation} — ${h.fitness.toFixed(3)}</li>`).join("");
 }
 
+
+// --- Presentation mode (stage 4) ---
+let presenting = false;
+let presentStep = 0;
+let presentFrames = 0;
+function showPresentStep(): void {
+  const step = PRESENTATION_STEPS[presentStep];
+  setMode(step.mode as Mode);
+  running = true;
+  presentFrames = 0;
+  $("presentPanel").hidden = false;
+  $("presentTitle").textContent = step.title[lang];
+  $("presentText").textContent = step.narration[lang];
+  $("presentProgress").textContent =
+    `${T[lang].stepOf} ${presentStep + 1}/${PRESENTATION_STEPS.length}`;
+  applyLang();
+}
+function startPresentation(): void { presenting = true; presentStep = 0; showPresentStep(); }
+function stopPresentation(): void { presenting = false; $("presentPanel").hidden = true; }
+function advancePresentation(dir: number): void {
+  presentStep += dir;
+  if (presentStep >= PRESENTATION_STEPS.length) { stopPresentation(); return; }
+  if (presentStep < 0) presentStep = 0;
+  showPresentStep();
+}
+$("presentBtn").addEventListener("click", startPresentation);
+$("presentNext").addEventListener("click", () => advancePresentation(1));
+$("presentPrev").addEventListener("click", () => advancePresentation(-1));
+$("presentExit").addEventListener("click", stopPresentation);
+if (params.get("present") === "1") setTimeout(startPresentation, 300);
+
 function tick(): void {
   frame++;
   if (running && frame % 6 === 0) {
     if (mode === "pareto") nsga.step();
     active().step();
     if (comparing) shadow().step();
+  }
+  if (presenting && ++presentFrames >= PRESENTATION_STEPS[presentStep].seconds * 60) {
+    advancePresentation(1);
   }
   drawStage(); drawChart(); syncStats();
   requestAnimationFrame(tick);
@@ -441,6 +476,7 @@ $("langBtn").addEventListener("click", () => {
   lang = lang === "fa" ? "en" : "fa";
   $("langBtn").textContent = lang === "fa" ? "EN" : "فا";
   applyLang();
+  if (presenting) showPresentStep();
 });
 $("playBtn").addEventListener("click", () => { running = !running; applyLang(); });
 $("stepBtn").addEventListener("click", () => { if (mode === "pareto") nsga.step(); active().step(); if (comparing) shadow().step(); });

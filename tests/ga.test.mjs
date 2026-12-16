@@ -154,3 +154,15 @@ test("racing cars evolve faster laps", () => {
     assert.ok(v >= 0 && v <= 1);
   }
 });
+
+import { PRESENTATION_STEPS, PRESENTATION_TOTAL_SECONDS } from "../dist/presentation.js";
+test("presentation mode steps are complete and bilingual", () => {
+  assert.ok(PRESENTATION_STEPS.length >= 6);
+  assert.ok(PRESENTATION_TOTAL_SECONDS >= 50 && PRESENTATION_TOTAL_SECONDS <= 120);
+  const modes = new Set(["creatures", "tsp", "text", "knapsack", "landscape", "image", "neuro", "race", "pareto", "cars"]);
+  for (const step of PRESENTATION_STEPS) {
+    assert.ok(modes.has(step.mode), step.mode);
+    assert.ok(step.title.fa && step.title.en && step.narration.fa.length > 40 && step.narration.en.length > 40);
+    assert.ok(step.seconds >= 5);
+  }
+});

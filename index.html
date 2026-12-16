@@ -33,6 +33,7 @@ kbd{background:#18273a;color:#fff;border-radius:5px;padding:1px 6px;font-size:12
 <body>
 <header>
   <div><h1 id="title"></h1><p id="sub"></p></div>
+  <button id="presentBtn" data-i18n="present"></button>
   <button id="langBtn">EN</button>
 </header>
 <nav class="tabs">
@@ -93,6 +94,17 @@ kbd{background:#18273a;color:#fff;border-radius:5px;padding:1px 6px;font-size:12
     <ol id="hall"></ol>
   </aside>
 </main>
+<section id="presentPanel" class="card" hidden style="margin:0 20px 18px">
+  <div style="display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;align-items:center">
+    <b id="presentTitle"></b><span id="presentProgress"></span>
+  </div>
+  <p id="presentText" style="line-height:2;margin:8px 0"></p>
+  <div class="row">
+    <button id="presentPrev" data-i18n="prev"></button>
+    <button id="presentNext" data-i18n="next"></button>
+    <button id="presentExit" data-i18n="exitPresent"></button>
+  </div>
+</section>
 <footer>
   🧬 <a href="https://github.com/Ahuracode/evolutionary-algorithm-lab">github.com/Ahuracode/evolutionary-algorithm-lab</a>
   · v3.0.0 · TypeScript · <span data-i18n="keys"></span>
