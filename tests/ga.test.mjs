@@ -140,3 +140,17 @@ test("NSGA-II front is nondominated and hypervolume grows", () => {
   assert.ok(Math.max(...front.map((i) => i.objectives.value)) >= 180);
   assert.deepEqual(objectivesOf(front[0].genome), front[0].objectives);
 });
+
+import { carProblem, simulateLap, TRACK_LENGTH } from "../dist/problems.js";
+test("racing cars evolve faster laps", () => {
+  assert.ok(TRACK_LENGTH > 1000);
+  const ga = new GeneticAlgorithm(carProblem, { ...defaultConfig, populationSize: 100, mutationRate: 0.08, seed: 15 });
+  const first = simulateLap(ga.best.genome).lapTime;
+  for (let i = 0; i < 160; i++) ga.step();
+  const lap = simulateLap(ga.best.genome);
+  assert.ok(lap.lapTime < first * 0.92, `${first.toFixed(2)} -> ${lap.lapTime.toFixed(2)}`);
+  assert.equal(lap.sectorSpeeds.length, 10);
+  for (const v of [ga.best.genome.power, ga.best.genome.grip, ga.best.genome.aero]) {
+    assert.ok(v >= 0 && v <= 1);
+  }
+});

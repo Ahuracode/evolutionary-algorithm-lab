@@ -230,3 +230,53 @@ export const neuroProblem: Problem<number[]> = {
   mutate: (g, rate, rng) => g.map((v) => v + (rng.next() < rate ? rng.gaussian() * 0.35 : 0)),
   clone: (g) => [...g],
 };
+
+/* ---------- 8. Racing cars: evolve shape + engine on a track ---------- */
+export interface Car { power: number; grip: number; aero: number; weight: number; gearing: number; hue: number; }
+export interface TrackSector { length: number; curvature: number; }
+/** Closed circuit: straights (curvature 0) and corners of varying radius. */
+export const TRACK: TrackSector[] = [
+  { length: 220, curvature: 0 }, { length: 90, curvature: 0.55 },
+  { length: 140, curvature: 0.12 }, { length: 80, curvature: 0.8 },
+  { length: 260, curvature: 0 }, { length: 110, curvature: 0.4 },
+  { length: 90, curvature: 0.95 }, { length: 170, curvature: 0.18 },
+  { length: 80, curvature: 0.65 }, { length: 200, curvature: 0.05 },
+];
+export const TRACK_LENGTH = TRACK.reduce((a, s) => a + s.length, 0);
+/** Lap simulation: corner speed limited by grip+aero downforce, straights
+ * by power/weight acceleration and drag; gearing trades launch vs top speed. */
+export function simulateLap(car: Car): { lapTime: number; topSpeed: number; sectorSpeeds: number[] } {
+  const mass = 0.65 + car.weight * 0.7;                    // heavier = slower, stabler
+  const power = 90 + car.power * 320;
+  const drag = 0.55 + (1 - car.aero) * 0.9 + car.weight * 0.15;
+  const topSpeed = Math.sqrt(power / drag) * (0.82 + car.gearing * 0.36);
+  let speed = 12, time = 0;
+  const sectorSpeeds: number[] = [];
+  for (const sector of TRACK) {
+    const cornerLimit = sector.curvature === 0 ? topSpeed
+      : Math.min(topSpeed, (9 + car.grip * 26 + car.aero * 10) / (0.35 + sector.curvature) * (0.9 + car.weight * 0.12));
+    const accel = (power / mass) * 0.028 * (1.25 - car.gearing * 0.45);
+    const entry = Math.min(speed, cornerLimit * 1.25);
+    const exit = Math.min(cornerLimit, Math.sqrt(entry * entry + 2 * accel * sector.length));
+    const avg = Math.max(6, (entry + exit) / 2);
+    time += sector.length / avg;
+    sectorSpeeds.push(avg);
+    speed = exit;
+  }
+  return { lapTime: time, topSpeed, sectorSpeeds };
+}
+export const carProblem: Problem<Car> = {
+  randomGenome: (rng) => ({ power: rng.next(), grip: rng.next(), aero: rng.next(), weight: rng.next(), gearing: rng.next(), hue: rng.int(0, 360) }),
+  fitness: (c) => -simulateLap(c).lapTime,
+  crossover: (a, b, rng) => {
+    const blend = (x: number, y: number) => { const t = rng.next(); return x * t + y * (1 - t); };
+    return { power: blend(a.power, b.power), grip: blend(a.grip, b.grip), aero: blend(a.aero, b.aero),
+      weight: blend(a.weight, b.weight), gearing: blend(a.gearing, b.gearing), hue: rng.next() < 0.5 ? a.hue : b.hue };
+  },
+  mutate: (c, rate, rng) => {
+    const m = (v: number) => Math.min(1, Math.max(0, v + (rng.next() < rate ? rng.gaussian() * 0.13 : 0)));
+    return { power: m(c.power), grip: m(c.grip), aero: m(c.aero), weight: m(c.weight), gearing: m(c.gearing),
+      hue: (c.hue + (rng.next() < rate ? rng.int(-30, 31) : 0) + 360) % 360 };
+  },
+  clone: (c) => ({ ...c }),
+};

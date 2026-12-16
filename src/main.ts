@@ -3,19 +3,19 @@ import { Nsga2 } from "./pareto.js";
 import { runRace, type RaceResult } from "./race.js";
 import {
   creatureProblem, tspProblem, textProblem, knapsackProblem, rastriginProblem,
-  imageProblem, neuroProblem, CITIES, TARGET, routeLength, ITEMS,
+  imageProblem, neuroProblem, carProblem, simulateLap, CITIES, TARGET, routeLength, ITEMS,
   KNAPSACK_CAPACITY, knapsackTotals, landscapeValue, targetHue, simulateNeuro,
-  type Creature, type Blob,
+  type Creature, type Blob, type Car,
 } from "./problems.js";
 
 type Lang = "fa" | "en";
-type Mode = "creatures" | "tsp" | "text" | "knapsack" | "landscape" | "image" | "neuro" | "race" | "pareto";
-const MODES: Mode[] = ["creatures", "tsp", "text", "knapsack", "landscape", "image", "neuro", "race", "pareto"];
+type Mode = "creatures" | "tsp" | "text" | "knapsack" | "landscape" | "image" | "neuro" | "race" | "pareto" | "cars";
+const MODES: Mode[] = ["creatures", "tsp", "text", "knapsack", "landscape", "image", "neuro", "race", "pareto", "cars"];
 
 const T = {
   fa: { title: "آزمایشگاه الگوریتم تکاملی", sub: "نسخهٔ ۲ — هفت دنیای تکاملی، مدل جزیره‌ای و جهش تطبیقی، زنده در مرورگر",
     creatures: "مسابقهٔ موجودات", tsp: "مسیر شهرهای ایران", text: "تکامل متن", knapsack: "کوله‌پشتی",
-    landscape: "چشم‌انداز راسترین", image: "تکامل تصویر", neuro: "نوروتکامل", race: "مسابقهٔ الگوریتم‌ها", pareto: "چندهدفه پارتو",
+    landscape: "چشم‌انداز راسترین", image: "تکامل تصویر", neuro: "نوروتکامل", race: "مسابقهٔ الگوریتم‌ها", pareto: "چندهدفه پارتو", cars: "ماشین‌های مسابقه‌ای",
     gen: "نسل", best: "بهترین برازندگی", avg: "میانگین", diversity: "تنوع", pop: "جمعیت",
     mut: "نرخ جهش", cross: "نرخ ترکیب", sel: "انتخاب", tournament: "مسابقه‌ای", roulette: "چرخ رولت",
     pause: "توقف", play: "ادامه", step: "یک نسل", reset: "از اول", speed: "سرعت", stamina: "استقامت",
@@ -25,10 +25,10 @@ const T = {
     compare: "مقایسهٔ دو تنظیم", share: "اشتراک بذر", exportRun: "خروجی اجرا", importRun: "ورودی اجرا",
     seed: "بذر", hall: "تالار افتخار", keys: "میانبرها:", weight: "وزن", value: "ارزش",
     capacity: "ظرفیت", eaten: "غذای خورده", live: "زنده", replay: "بازپخش نسل",
-    compareLabel: "تنظیم دوم (جهش ×۲٫۵)", copied: "لینک کپی شد ✓", racerGa: "الگوریتم ژنتیک", racerGreedy: "حریصانه + جستجوی محلی", racerRandom: "جستجوی تصادفی", racerAnnealing: "شبیه‌سازی تبرید", evaluations: "ارزیابی", winner: "برنده", raceNote: "هر چهار روش روی همان کوله‌پشتی با بودجهٔ برابر ۱۲۰۰۰ ارزیابی و بذر یکسان", volume: "حجم", paretoFront: "جبههٔ پارتو", hypervolume: "ابر‌حجم", paretoNote: "بیشینه‌کردن ارزش و کمینه‌کردن وزن و حجم هم‌زمان با NSGA-II؛ نقطه‌های بزرگ روی جبههٔ پارتو هستند و رنگ یعنی حجم" },
+    compareLabel: "تنظیم دوم (جهش ×۲٫۵)", copied: "لینک کپی شد ✓", racerGa: "الگوریتم ژنتیک", racerGreedy: "حریصانه + جستجوی محلی", racerRandom: "جستجوی تصادفی", racerAnnealing: "شبیه‌سازی تبرید", evaluations: "ارزیابی", winner: "برنده", raceNote: "هر چهار روش روی همان کوله‌پشتی با بودجهٔ برابر ۱۲۰۰۰ ارزیابی و بذر یکسان", volume: "حجم", paretoFront: "جبههٔ پارتو", hypervolume: "ابر‌حجم", paretoNote: "بیشینه‌کردن ارزش و کمینه‌کردن وزن و حجم هم‌زمان با NSGA-II؛ نقطه‌های بزرگ روی جبههٔ پارتو هستند و رنگ یعنی حجم", lap: "زمان دور", power: "قدرت موتور", grip: "چسبندگی", aero: "آیرودینامیک", carWeight: "وزن بدنه", gearing: "ضریب دنده", topSpeed: "سرعت نهایی" },
   en: { title: "Evolutionary Algorithm Lab", sub: "v2 — seven evolving worlds, island model & adaptive mutation, live in your browser",
     creatures: "Creature race", tsp: "Iranian cities route", text: "Text evolution", knapsack: "Knapsack",
-    landscape: "Rastrigin landscape", image: "Image evolution", neuro: "Neuroevolution", race: "Algorithm race", pareto: "Pareto multi-objective",
+    landscape: "Rastrigin landscape", image: "Image evolution", neuro: "Neuroevolution", race: "Algorithm race", pareto: "Pareto multi-objective", cars: "Racing cars",
     gen: "Generation", best: "Best fitness", avg: "Average", diversity: "Diversity", pop: "Population",
     mut: "Mutation rate", cross: "Crossover rate", sel: "Selection", tournament: "Tournament", roulette: "Roulette",
     pause: "Pause", play: "Play", step: "Step", reset: "Reset", speed: "Speed", stamina: "Stamina",
@@ -38,7 +38,7 @@ const T = {
     compare: "Compare two configs", share: "Share seed", exportRun: "Export run", importRun: "Import run",
     seed: "Seed", hall: "Hall of fame", keys: "Keys:", weight: "Weight", value: "Value",
     capacity: "Capacity", eaten: "Food eaten", live: "live", replay: "replaying generation",
-    compareLabel: "Config B (mutation ×2.5)", copied: "Link copied ✓", racerGa: "Genetic algorithm", racerGreedy: "Greedy + local search", racerRandom: "Random search", racerAnnealing: "Simulated annealing", evaluations: "evaluations", winner: "Winner", raceNote: "All four methods on the same knapsack, equal 12,000-evaluation budget, same seed", volume: "Volume", paretoFront: "Pareto front", hypervolume: "Hypervolume", paretoNote: "Maximise value, minimise weight and volume at once with NSGA-II; big dots are the Pareto front, colour = volume" },
+    compareLabel: "Config B (mutation ×2.5)", copied: "Link copied ✓", racerGa: "Genetic algorithm", racerGreedy: "Greedy + local search", racerRandom: "Random search", racerAnnealing: "Simulated annealing", evaluations: "evaluations", winner: "Winner", raceNote: "All four methods on the same knapsack, equal 12,000-evaluation budget, same seed", volume: "Volume", paretoFront: "Pareto front", hypervolume: "Hypervolume", paretoNote: "Maximise value, minimise weight and volume at once with NSGA-II; big dots are the Pareto front, colour = volume", lap: "Lap time", power: "Engine power", grip: "Grip", aero: "Aero", carWeight: "Body weight", gearing: "Gearing", topSpeed: "Top speed" },
 } as const;
 
 const params = new URLSearchParams(location.search);
@@ -71,6 +71,7 @@ const PROBLEMS: Record<Mode, { problem: never; pop: number; mut: number }> = {
   neuro: { problem: neuroProblem as never, pop: 110, mut: 0.08 },
   race: { problem: knapsackProblem as never, pop: 100, mut: 0.04 },
   pareto: { problem: knapsackProblem as never, pop: 120, mut: 0.04 },
+  cars: { problem: carProblem as never, pop: 100, mut: 0.08 },
 };
 function makeGa(m: Mode, cfg: GaConfig): AnyGa {
   const p = PROBLEMS[m];
@@ -311,6 +312,46 @@ function drawStage(): void {
     const lightest = Math.min(...front.map((i) => i.objectives.weight));
     $("detail").innerHTML = `<b>${t.paretoNote}</b><br>${t.paretoFront}: <b>${front.length}</b> · ${t.hypervolume}: <b>${nsga.hypervolume().toFixed(0)}</b> · ${t.value} ↑ ${bestValue} · ${t.weight} ↓ ${lightest}<br>`
       + front.slice(0, 6).map((i) => `${t.value} ${i.objectives.value} · ${t.weight} ${i.objectives.weight} · ${t.volume} ${i.objectives.volume}`).join(" &nbsp;|&nbsp; ");
+  } else if (mode === "cars") {
+    const cx = W / 2, cy = H / 2 + 6, rx = W * 0.4, ry = H * 0.36;
+    const trackPoint = (u: number): [number, number] => {
+      const a = u * Math.PI * 2;
+      const wobble = 1 + 0.14 * Math.sin(a * 3 + 1.2) + 0.07 * Math.sin(a * 5);
+      return [cx + Math.cos(a) * rx * wobble, cy + Math.sin(a) * ry * wobble];
+    };
+    ctx.strokeStyle = "#3f4a5a"; ctx.lineWidth = 46; ctx.lineJoin = "round"; ctx.beginPath();
+    for (let i = 0; i <= 140; i++) { const [x, y] = trackPoint(i / 140); i ? ctx.lineTo(x, y) : ctx.moveTo(x, y); }
+    ctx.closePath(); ctx.stroke();
+    ctx.strokeStyle = "#fdf8ec"; ctx.lineWidth = 3; ctx.setLineDash([16, 14]); ctx.beginPath();
+    for (let i = 0; i <= 140; i++) { const [x, y] = trackPoint(i / 140); i ? ctx.lineTo(x, y) : ctx.moveTo(x, y); }
+    ctx.closePath(); ctx.stroke(); ctx.setLineDash([]);
+    const top = [...gas.cars.population].sort((a, b) => b.fitness - a.fitness).slice(0, 8);
+    top.forEach((ind, i) => {
+      const car = ind.genome as Car;
+      const lap = simulateLap(car).lapTime;
+      const u = ((frame * 0.0016 * (62 / lap)) + i * 0.045) % 1;
+      const [x, y] = trackPoint(u);
+      const [nx, ny] = trackPoint((u + 0.004) % 1);
+      const angle = Math.atan2(ny - y, nx - x);
+      const len = 30 + car.weight * 16, wid = 13 + car.grip * 7;
+      ctx.save(); ctx.translate(x, y); ctx.rotate(angle);
+      ctx.fillStyle = "#18273a";
+      for (const [wx, wy] of [[-len / 3, -wid / 2 - 3], [len / 3, -wid / 2 - 3], [-len / 3, wid / 2], [len / 3, wid / 2]] as const) {
+        ctx.fillRect(wx - 5, wy, 10, 5);
+      }
+      ctx.fillStyle = `hsl(${car.hue} 75% 52%)`;
+      ctx.beginPath(); ctx.roundRect(-len / 2, -wid / 2, len, wid, 6); ctx.fill();
+      ctx.fillStyle = `hsl(${car.hue} 70% 34%)`;
+      ctx.beginPath(); ctx.roundRect(-len * 0.16, -wid * 0.36, len * 0.34, wid * 0.72, 5); ctx.fill();
+      // rear wing grows with aero
+      ctx.fillRect(-len / 2 - 4, -wid / 2 - car.aero * 7, 5, wid + car.aero * 14);
+      ctx.restore();
+      ctx.fillStyle = "#18273a"; ctx.font = "bold 13px system-ui";
+      ctx.fillText(`#${i + 1}`, x + 12, y - 12);
+    });
+    const champ = genome as Car;
+    const sim = simulateLap(champ);
+    $("detail").innerHTML = `<b>${t.champion}</b> — ${t.lap} <b>${sim.lapTime.toFixed(2)}s</b> · ${t.topSpeed} ${sim.topSpeed.toFixed(0)} · ${t.power} ${(champ.power * 100) | 0}٪ · ${t.grip} ${(champ.grip * 100) | 0}٪ · ${t.aero} ${(champ.aero * 100) | 0}٪ · ${t.carWeight} ${(champ.weight * 100) | 0}٪ · ${t.gearing} ${(champ.gearing * 100) | 0}٪`;
   } else {
     const sim = simulateNeuro(genome as number[]);
     ctx.strokeStyle = "#e5d9bd"; ctx.lineWidth = 2;
@@ -485,6 +526,7 @@ document.addEventListener("keydown", (e) => {
   else if (e.key === "r" || e.key === "R") resetAll();
   else if (e.key === "l" || e.key === "L") $("langBtn").click();
   else if (/^[1-9]$/.test(e.key)) setMode(MODES[Number(e.key) - 1]);
+  else if (e.key === "0") setMode("cars");
 });
 
 ($("pop") as HTMLInputElement).value = String(config.populationSize);
