@@ -1,5 +1,5 @@
 /**
- * evolutionary-algorithm-lab — public library entry point (v3).
+ * evolutionary-algorithm-lab — public library entry point (v4).
  * Generic seeded GA engine + NSGA-II + algorithm race + problem suite.
  * The browser demo (main.ts) is intentionally not exported.
  */
@@ -30,4 +30,15 @@ export {
 export {
   PRESENTATION_STEPS, PRESENTATION_TOTAL_SECONDS, type PresentationStep,
 } from "./presentation.js";
-export const VERSION = "3.0.0";
+export {
+  optimizeSchedule, optimizeDelivery, optimizeMarketing, optimizeProduction,
+  parseEmployeesCsv, parseStopsCsv, parseChannelsCsv, parseProductsCsv, parseCsv,
+  scheduleToCsv, deliveryToCsv, marketingToCsv, productionToCsv,
+  evaluateSchedule, evaluateDelivery, repairSchedule, repairAllocation,
+  channelRevenue, productionProfit, savingsPercent, buildReportHtml,
+  SAMPLE_EMPLOYEES, SAMPLE_STOPS, SAMPLE_FLEET, SAMPLE_CHANNELS, SAMPLE_BUDGET,
+  SAMPLE_PRODUCTS, SAMPLE_CAPACITY, SAMPLE_CSVS,
+  type Employee, type Stop, type Channel, type Product, type FleetConfig,
+  type ScheduleResult, type DeliveryResult, type MarketingResult, type ProductionResult,
+} from "./business.js";
+export const VERSION = "4.0.0";

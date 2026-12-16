@@ -1,11 +1,11 @@
 {
   "name": "evolutionary-algorithm-lab",
-  "version": "3.0.0",
-  "description": "Generic seeded genetic-algorithm engine (TypeScript) + NSGA-II, algorithm race and 8 problem worlds; bilingual interactive lab.",
+  "version": "4.0.0",
+  "description": "Generic seeded genetic-algorithm engine (TypeScript) + NSGA-II, algorithm race, 8 problem worlds and a company business-optimisation suite (scheduling, delivery, marketing, production); bilingual interactive lab.",
   "type": "module",
   "scripts": {
     "build": "tsc -p tsconfig.json",
-    "test": "npm run build && node --test tests/ga.test.mjs",
+    "test": "npm run build && node --test tests/ga.test.mjs tests/business.test.mjs",
     "start": "npm run build && npx --yes serve . -l 4173",
     "benchmark": "npm run build && node scripts/benchmark.mjs",
     "benchmark:write": "npm run build && node scripts/benchmark.mjs --write",
@@ -38,6 +38,10 @@
     "./pareto": {
       "types": "./dist/pareto.d.ts",
       "import": "./dist/pareto.js"
+    },
+    "./business": {
+      "types": "./dist/business.d.ts",
+      "import": "./dist/business.js"
     }
   },
   "files": [
@@ -45,7 +49,8 @@
     "README.md",
     "LICENSE",
     "docs/API.md",
-    "docs/BENCHMARKS.md"
+    "docs/BENCHMARKS.md",
+    "docs/BUSINESS.md"
   ],
   "keywords": [
     "genetic-algorithm",
@@ -53,7 +58,12 @@
     "nsga-ii",
     "pareto",
     "optimization",
-    "typescript"
+    "typescript",
+    "shift-scheduling",
+    "vehicle-routing",
+    "budget-allocation",
+    "production-planning",
+    "business-optimisation"
   ],
   "repository": {
     "type": "git",

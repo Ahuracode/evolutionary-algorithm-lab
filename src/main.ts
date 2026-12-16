@@ -14,9 +14,9 @@ type Mode = "creatures" | "tsp" | "text" | "knapsack" | "landscape" | "image" | 
 const MODES: Mode[] = ["creatures", "tsp", "text", "knapsack", "landscape", "image", "neuro", "race", "pareto", "cars"];
 
 const T = {
-  fa: { title: "آزمایشگاه الگوریتم تکاملی", sub: "نسخهٔ ۳ — مسابقهٔ الگوریتم‌ها، پارتو، ماشین مسابقه‌ای و حالت ارائه، زنده در مرورگر",
+  fa: { title: "آزمایشگاه الگوریتم تکاملی", sub: "نسخهٔ ۴ — هشت دنیای تکاملی + بهینه‌سازی کسب‌وکار برای شرکت‌ها: شیفت‌بندی، مسیر تحویل، بودجهٔ بازاریابی و تولید",
     creatures: "مسابقهٔ موجودات", tsp: "مسیر شهرهای ایران", text: "تکامل متن", knapsack: "کوله‌پشتی",
-    landscape: "چشم‌انداز راسترین", image: "تکامل تصویر", neuro: "نوروتکامل", race: "مسابقهٔ الگوریتم‌ها", pareto: "چندهدفه پارتو", cars: "ماشین‌های مسابقه‌ای",
+    landscape: "چشم‌انداز راسترین", image: "تکامل تصویر", neuro: "نوروتکامل", race: "مسابقهٔ الگوریتم‌ها", pareto: "چندهدفه پارتو", cars: "ماشین‌های مسابقه‌ای", business: "💼 بهینه‌سازی کسب‌وکار",
     gen: "نسل", best: "بهترین برازندگی", avg: "میانگین", diversity: "تنوع", pop: "جمعیت",
     mut: "نرخ جهش", cross: "نرخ ترکیب", sel: "انتخاب", tournament: "مسابقه‌ای", roulette: "چرخ رولت",
     pause: "توقف", play: "ادامه", step: "یک نسل", reset: "از اول", speed: "سرعت", stamina: "استقامت",
@@ -27,9 +27,9 @@ const T = {
     seed: "بذر", hall: "تالار افتخار", keys: "میانبرها:", weight: "وزن", value: "ارزش",
     capacity: "ظرفیت", eaten: "غذای خورده", live: "زنده", replay: "بازپخش نسل",
     compareLabel: "تنظیم دوم (جهش ×۲٫۵)", copied: "لینک کپی شد ✓", racerGa: "الگوریتم ژنتیک", racerGreedy: "حریصانه + جستجوی محلی", racerRandom: "جستجوی تصادفی", racerAnnealing: "شبیه‌سازی تبرید", evaluations: "ارزیابی", winner: "برنده", raceNote: "هر چهار روش روی همان کوله‌پشتی با بودجهٔ برابر ۱۲۰۰۰ ارزیابی و بذر یکسان", volume: "حجم", paretoFront: "جبههٔ پارتو", hypervolume: "ابر‌حجم", paretoNote: "بیشینه‌کردن ارزش و کمینه‌کردن وزن و حجم هم‌زمان با NSGA-II؛ نقطه‌های بزرگ روی جبههٔ پارتو هستند و رنگ یعنی حجم", lap: "زمان دور", power: "قدرت موتور", grip: "چسبندگی", aero: "آیرودینامیک", carWeight: "وزن بدنه", gearing: "ضریب دنده", topSpeed: "سرعت نهایی", present: "▶ حالت ارائه", prev: "قبلی", next: "بعدی", exitPresent: "خروج از ارائه", stepOf: "گام" },
-  en: { title: "Evolutionary Algorithm Lab", sub: "v3 — algorithm race, Pareto front, racing cars & presentation mode, live in your browser",
+  en: { title: "Evolutionary Algorithm Lab", sub: "v4 — eight evolving worlds + company business optimisation: scheduling, delivery, marketing & production",
     creatures: "Creature race", tsp: "Iranian cities route", text: "Text evolution", knapsack: "Knapsack",
-    landscape: "Rastrigin landscape", image: "Image evolution", neuro: "Neuroevolution", race: "Algorithm race", pareto: "Pareto multi-objective", cars: "Racing cars",
+    landscape: "Rastrigin landscape", image: "Image evolution", neuro: "Neuroevolution", race: "Algorithm race", pareto: "Pareto multi-objective", cars: "Racing cars", business: "💼 Business optimisation",
     gen: "Generation", best: "Best fitness", avg: "Average", diversity: "Diversity", pop: "Population",
     mut: "Mutation rate", cross: "Crossover rate", sel: "Selection", tournament: "Tournament", roulette: "Roulette",
     pause: "Pause", play: "Play", step: "Step", reset: "Reset", speed: "Speed", stamina: "Stamina",

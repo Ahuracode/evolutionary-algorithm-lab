@@ -10,8 +10,8 @@
 
 An interactive, bilingual (Persian/English) genetic-algorithm laboratory that
 runs entirely in the browser. Watch natural selection, crossover and mutation
-solve eight different problems in real time — then break the parameters,
-compare two configurations side by side, and replay history.
+solve eight different problems in real time — then use the **business
+optimisation suite** on real company problems with your own CSV data.
 
 ## ✨ Eight evolving worlds + race + Pareto (v3)
 
@@ -27,6 +27,22 @@ compare two configurations side by side, and replay history.
 | 🏎️ **Racing cars** | power, grip, aero, weight, gearing | −lap time on a 10-sector circuit | blend crossover, Gaussian mutation |
 | 🏁 **Algorithm race** | GA vs greedy vs random vs simulated annealing | same knapsack, equal 12,000-evaluation budget | best-so-far chart + results table |
 | 🎯 **Pareto multi-objective** | knapsack bitmask, 3 objectives | maximise value, minimise weight + volume (NSGA-II) | nondominated sorting + crowding |
+
+
+## 💼 Business optimisation suite (v4) — useful for companies
+
+Four company tools on the same engine, each comparing itself against the
+manual method used today. Import your own CSV, see the saving, export the
+result as CSV or a printable report. Full guide: [docs/BUSINESS.md](docs/BUSINESS.md).
+
+![Business optimisation suite](docs/business.png)
+
+| Tool | Problem | Sample-data result (seed 42) |
+|---|---|---|
+| 🗓️ **Shift scheduling** | weekly roster, availability / max shifts / senior-per-shift / fairness | **10.9% cheaper**, 0 constraint violations |
+| 🚚 **Delivery routes** | vehicle capacity + time windows, giant-tour split + 2-opt | **53.1% less distance**, 0 late minutes |
+| 📣 **Marketing budget** | diminishing-returns channels, min/max spend | **+9.4% revenue** on the same budget |
+| 🏭 **Production planning** | capacity allocation by margin, holding/stockout costs | **+20.8% profit**, same service level |
 
 ## 🎛️ Engine & controls (v3)
 
@@ -53,11 +69,13 @@ src/
   race.ts      GA vs greedy vs random vs simulated annealing
   pareto.ts    NSGA-II-lite (nondominated sort + crowding + hypervolume)
   presentation.ts  guided demo narration steps (FA/EN)
+  business.ts    company suite: scheduling / delivery / marketing / production + CSV
+  business-ui.ts business suite UI (CSV import/export, printable report)
   index.ts     public library entry point (npm package)
   main.ts      Canvas UI, bilingual i18n, charts, comparison, replay
 scripts/benchmark.mjs   seeded multi-seed public benchmarks
-tests/                  21 node:test unit tests
-docs/API.md · docs/BENCHMARKS.md · docs/ARCHITECTURE.md · docs/ALGORITHMS.md
+tests/                  34 node:test unit tests
+docs/API.md · docs/BENCHMARKS.md · docs/ARCHITECTURE.md · docs/ALGORITHMS.md · docs/BUSINESS.md
 ```
 
 The engine knows nothing about giraffes or cities: a problem is just
@@ -67,7 +85,7 @@ The engine knows nothing about giraffes or cities: a problem is just
 
 ```bash
 npm install
-npm test          # build + 21 unit tests
+npm test          # build + 34 unit tests
 npm run benchmark # seeded multi-seed benchmark, all worlds + race + NSGA-II
 npm pack          # installable library tarball (see docs/API.md)
 npm start         # build + serve on http://localhost:4173
@@ -80,6 +98,13 @@ npm start         # build + serve on http://localhost:4173
   roulette selection, elitism, OX crossover, island model with ring
   migration, adaptive mutation) solving eight problems live in the browser,
   from Iranian-city TSP and neuroevolution to evolving racing cars.
+- Built a company business-optimisation suite on the same engine: shift
+  scheduling with a constraint-repair operator, delivery routing with
+  capacity/time windows, marketing budget allocation with diminishing
+  returns and production planning — CSV import of real company data with
+  validation, baseline-vs-optimised savings reporting, CSV export and
+  printable reports (sample data: 10.9% cheaper rosters, 53.1% shorter
+  routes, +9.4% marketing revenue, +20.8% production profit).
 - Added an equal-budget algorithm race (GA vs greedy vs random vs simulated
   annealing), NSGA-II multi-objective optimisation with Pareto-front
   visualisation, a guided presentation mode, reproducible public benchmarks
@@ -89,20 +114,22 @@ npm start         # build + serve on http://localhost:4173
 
 <div dir="rtl" lang="fa">
 
-## آزمایشگاه الگوریتم تکاملی — نسخهٔ ۳
+## آزمایشگاه الگوریتم تکاملی — نسخهٔ ۴
 
-دموی تعاملی و دوزبانهٔ الگوریتم ژنتیک با هشت دنیای تکاملی، از مسابقهٔ
-موجودات و مسیر ۱۴ شهر ایران تا ماشین‌های مسابقه‌ای و نوروتکامل؛
-به‌همراه مسابقهٔ الگوریتم‌ها با بودجهٔ برابر، بهینه‌سازی چندهدفهٔ
-NSGA-II با جبههٔ پارتو، حالت ارائهٔ خودکار برای مصاحبه، بنچمارک عمومی
-چندبذری و پکیج کتابخانه‌ای npm. ۲۱ تست واحد و CI روی هر پوش اجرا می‌شود.
+دموی تعاملی و دوزبانهٔ الگوریتم ژنتیک با هشت دنیای تکاملی و بخش
+بهینه‌سازی کسب‌وکار برای شرکت‌ها: شیفت‌بندی نیروها، مسیر تحویل، بودجهٔ
+بازاریابی و برنامه‌ریزی تولید با واردات CSV دادهٔ واقعی شرکت، گزارش
+صرفه‌جویی نسبت به روش دستی، خروجی CSV و گزارش چاپی. روی دادهٔ نمونه:
+شیفت‌بندی ۱۰٫۹٪ ارزان‌تر، مسیر تحویل ۵۳٫۱٪ کوتاه‌تر، درآمد بازاریابی
+۹٫۴٪ و سود تولید ۲۰٫۸٪ بیشتر. ۳۴ تست واحد و CI روی هر پوش اجرا می‌شود.
 
 ### خط رزومه
 
-- ساخت آزمایشگاه تعاملی و دوزبانهٔ الگوریتم ژنتیک با TypeScript: موتور
-  عمومی و تست‌شده با مدل جزیره‌ای و جهش تطبیقی برای هشت مسئله، مسابقهٔ
-  الگوریتم‌ها با بودجهٔ برابر، NSGA-II چندهدفه با جبههٔ پارتو، حالت
-  ارائه، بنچمارک عمومی و پکیج npm، با انتشار روی GitHub Pages و CI.
+- ساخت آزمایشگاه تعاملی و دوزبانهٔ الگوریتم ژنتیک با TypeScript و بخش
+  بهینه‌سازی کسب‌وکار برای شرکت‌ها (شیفت‌بندی، مسیر تحویل، بودجهٔ
+  بازاریابی، برنامه‌ریزی تولید) با واردات CSV، گزارش صرفه‌جویی نسبت به
+  روش دستی و خروجی گزارش؛ موتور عمومی تست‌شده با مدل جزیره‌ای، NSGA-II
+  چندهدفه، بنچمارک عمومی و پکیج npm، با انتشار روی GitHub Pages و CI.
 
 </div>
 

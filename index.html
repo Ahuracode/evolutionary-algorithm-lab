@@ -2,8 +2,8 @@
 <html lang="fa" dir="rtl">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Evolutionary Algorithm Lab v3 — آزمایشگاه الگوریتم تکاملی</title>
-<meta name="description" content="Interactive genetic algorithm lab v2: creatures, TSP, text, knapsack, Rastrigin landscape, image evolution and neuroevolution. Bilingual FA/EN, island model, adaptive mutation.">
+<title>Evolutionary Algorithm Lab v4 — آزمایشگاه الگوریتم تکاملی</title>
+<meta name="description" content="Interactive genetic algorithm lab v4: eight evolving worlds plus a company business-optimisation suite — shift scheduling, delivery routes, marketing budget and production planning with CSV import/export. Bilingual FA/EN.">
 <style>
 *{box-sizing:border-box}body{margin:0;font-family:system-ui,"Segoe UI",Tahoma,"Noto Sans Arabic",sans-serif;background:#f3ead6;color:#18273a}
 header{padding:22px 20px 6px;display:flex;justify-content:space-between;align-items:start;gap:12px;flex-wrap:wrap}
@@ -28,6 +28,24 @@ aside h3{margin:16px 0 4px}
 footer{padding:0 20px 26px;color:#5b6b7f;line-height:1.9}
 a{color:#0e7c86;font-weight:700}
 kbd{background:#18273a;color:#fff;border-radius:5px;padding:1px 6px;font-size:12px}
+
+#business{margin:0 20px 18px}
+#business h2{margin:4px 0;font-size:24px}
+#bizSub,#bizDesc,#bizNote{color:#5b6b7f;line-height:1.9}
+.biz-tabs{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0}
+#bizCsv{width:100%;min-height:150px;font-family:ui-monospace,monospace;font-size:13px;direction:ltr;text-align:left;border:2px solid #18273a;border-radius:12px;padding:10px;background:#fdf8ec}
+.biz-params{display:flex;gap:14px;flex-wrap:wrap;align-items:end;margin-top:10px}
+.biz-param{display:flex;flex-direction:column;gap:4px;font-weight:700}
+.biz-param input{width:130px;font:inherit;padding:6px 10px;border:2px solid #18273a;border-radius:999px}
+#bizErrors{color:#b91c1c;line-height:1.8}
+.biz-saving{font-size:20px;margin:14px 0 8px}.biz-saving b{color:#15803d;font-size:26px}
+.biz-kpis{display:flex;gap:10px;flex-wrap:wrap}
+.biz-kpi{border:2px solid #18273a;border-radius:12px;padding:10px 14px;background:#fdf8ec;min-width:170px;line-height:1.8}
+.biz-kpi-label{font-weight:800}.biz-good{color:#15803d}
+.biz-table-wrap{overflow-x:auto;margin-top:12px}
+.biz-table{border-collapse:collapse;width:100%}
+.biz-table th,.biz-table td{border:1px solid #cbbd97;padding:6px 10px;text-align:start;font-size:14px}
+.biz-table thead th{background:#0e7c86;color:#fff}
 </style>
 </head>
 <body>
@@ -47,6 +65,7 @@ kbd{background:#18273a;color:#fff;border-radius:5px;padding:1px 6px;font-size:12
   <button data-mode="race" data-i18n="race"></button>
   <button data-mode="pareto" data-i18n="pareto"></button>
   <button data-mode="cars" data-i18n="cars"></button>
+  <button id="bizNav" data-i18n="business" onclick="document.getElementById('business').scrollIntoView({behavior:'smooth'})"></button>
 </nav>
 <main>
   <section class="card">
@@ -105,11 +124,35 @@ kbd{background:#18273a;color:#fff;border-radius:5px;padding:1px 6px;font-size:12
     <button id="presentExit" data-i18n="exitPresent"></button>
   </div>
 </section>
+
+<section id="business" class="card">
+  <h2 id="bizTitle"></h2><p id="bizSub"></p>
+  <div id="bizTabs" class="biz-tabs"></div>
+  <p id="bizDesc"></p>
+  <label id="bizCsvLabel" for="bizCsv"></label>
+  <textarea id="bizCsv" spellcheck="false"></textarea>
+  <div class="row">
+    <button id="bizRunBtn"></button>
+    <button id="bizImportBtn"></button>
+    <button id="bizSampleBtn"></button>
+    <button id="bizExportBtn"></button>
+    <button id="bizReportBtn"></button>
+    <input id="bizFile" type="file" accept=".csv,text/csv" hidden>
+  </div>
+  <div class="biz-params">
+    <span id="bizParams" style="display:contents"></span>
+    <label class="biz-param"><span id="bizSeedLabel"></span><input id="bizSeed" type="number" value="42"></label>
+  </div>
+  <div id="bizErrors"></div>
+  <div id="bizResult"></div>
+  <p id="bizNote"></p>
+</section>
 <footer>
   🧬 <a href="https://github.com/Ahuracode/evolutionary-algorithm-lab">github.com/Ahuracode/evolutionary-algorithm-lab</a>
-  · v3.0.0 · TypeScript · <span data-i18n="keys"></span>
+  · v4.0.0 · TypeScript · <span data-i18n="keys"></span>
   <kbd>Space</kbd> <kbd>N</kbd> <kbd>R</kbd> <kbd>L</kbd> <kbd>1</kbd>–<kbd>9</kbd> <kbd>0</kbd>
 </footer>
 <script type="module" src="dist/main.js"></script>
+<script type="module" src="dist/business-ui.js"></script>
 </body>
 </html>
